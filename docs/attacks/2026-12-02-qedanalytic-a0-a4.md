@@ -1,4 +1,4 @@
-# Hunt: qedanalytic rungs A0 (box under rational maps), A1 (exp enclosure), A2 (π enclosure), A4 (moment tails)
+# Hunt: qedanalytic rungs A0 (box under rational maps), A1 (exp enclosure), A2 (π enclosure), A3 (Φ and truncation), A4 (moment tails)
 
 Layer `qedanalytic` of `qedinterval → qedpoly → qedroots → qedanalytic → qedjensen`
 (programme: `2026-11-20-jensen-hyperbolicity-certificate.md`). First code in
@@ -6,7 +6,7 @@ the layer. Its interface is fixed by `QedInterval.v`: produce `in_box p b`
 for the real J^{d,n}_Ξ coefficients.
 
 Provenance: Rocq 9.2, Flocq 4.2.2 (opam switch `nts-flocq`), base commit
-93ca159. All four probes compile with `Print Assumptions` limited to
+93ca159. All five probes compile with `Print Assumptions` limited to
 `sig_not_dec`, `sig_forall_dec`, `functional_extensionality_dep`.
 
 | rung | claim | OUTCOME | artifact |
@@ -24,7 +24,12 @@ Provenance: Rocq 9.2, Flocq 4.2.2 (opam switch `nts-flocq`), base commit
 | A4 | generic tail: if `RIntInf f T I` and \|f t\| ≤ K·e^{−λ(t−T)} for t ≥ T, λ > 0, then \|I\| ≤ K/λ (majorant integrated by the clean tagged FTC) | QED | `docs/h1-vacuity/QedAnalyticTail.v : tail_exp_majorant` |
 | A4 | pointwise majorant of one Φ term, without ln: for t ≥ T > 0 and a, j ≥ 0, t^{2k}e^{jt}exp(−a·e^{4t}) ≤ [T^{2k}e^{jT}exp(−a·e^{4T})]·e^{−λ(t−T)}, λ = 4a·e^{4T} − j − 2k/T (e^{4s} ≥ 1+4s, t ≤ T·e^{s/T}) | QED | `term_majorant`, combined: `tail_term` |
 | A4 | instance: T = 1, k = 2, j = 9, a = π: any f dominated by t⁴e^{9t}exp(−πe^{4t}) on [1,∞) has \|∫₁^∞ f\| ≤ 4·10⁻⁷⁴ (true value of the bound ≈ 3.874·10⁻⁷⁴; uses `PI_encl` and three `exp_check`s, file 7.8 s) | QED | `tail_instance` |
-| A4 | scope: existence of the improper integral and the sum over n are hypotheses here (`RIntInf`, pointwise domination). Discharging them is A3 (Φ as a convergent series with a summed majorant) and A6 | open (by design) | — |
+| A3 | Φ(t) = Σ_{n≥1} φ_n(t) is a real function on [0,∞): domination \|φ_n\| ≤ A(t)n⁴exp(−πn²e^{4t}), ratio ≤ 1/10 for n ≥ 1, t ≥ 0 (needs only π > 3 and e⁹ ≥ 172 from the series), geometric tail ⇒ Cauchy ⇒ limit via Stdlib `R_complete` (clean). `Phi` is 0 for t < 0 by definition (Ξ only uses t ≥ 0) | QED | `docs/h1-vacuity/QedAnalyticPhi.v : Phi_cauchy`, `Phi_cv` |
+| A3 | truncation remainder: \|Φ(t) − Σ_{n≤N} φ_n(t)\| ≤ (10/9)·A(t)(N+1)⁴exp(−π(N+1)²e^{4t}) for t ≥ 0 | QED | `Phi_remainder` |
+| A3 | summed majorant: \|Φ(t)\| ≤ C_Φ·e^{9t}exp(−πe^{4t}), C_Φ = (10/9)(2π²+3π) ≤ 33 | QED | `Phi_majorant`, `Cphi_le_33` |
+| A3+A4 | tails of Φ's moments: if ∫_T^∞ t^{2k}Φ exists then its absolute value is ≤ C_Φ·term(k,9,π,T)/λ; instance \|∫₁^∞ t⁴Φ(t)dt\| ≤ 2·10⁻⁷² | QED | `moment_tail`, `moment_tail_instance` |
+| A3 | cost note: `simpl` on `Q2R (4 # 10^74)` did not terminate in 100 s (it unfolds the power); `cbn [Qnum Qden]` plus a `vm_compute` equation for the constant is instant | finding (ok) | `moment_tail_instance` |
+| A4 | scope: the sum over n is now discharged by A3. Existence of the improper integral (`RIntInf` of t^{2k}Φ) is still a hypothesis: it needs local integrability of Φ on [0, X], which is the same tagged-sum/derivative-bound machinery as A5 | open (by design) | — |
 
 Compile:
 
@@ -38,21 +43,22 @@ rocq c $P docs/h1-vacuity/QedAnalyticBoxMap.v     # A0, 1.4 s
 rocq c $P docs/h1-vacuity/QedAnalyticPi.v         # A2, 4 s (Stdlib only)
 rocq c $P docs/h1-vacuity/QedAnalyticExp.v        # A1, 5 s
 rocq c $P docs/h1-vacuity/QedAnalyticTail.v       # A4, 8 s (imports A1, A2)
+rocq c $P docs/h1-vacuity/QedAnalyticPhi.v        # A3, 4 s (imports A2, A4)
 ```
 
-All four are host-lane probes. They do not need `scripts/hunt_probe_smoke.sh`,
+All five are host-lane probes. They do not need `scripts/hunt_probe_smoke.sh`,
 which covers only the Flocq lane.
 
 ## Remaining qedanalytic rungs
 
-Order: A3 Φ truncation (summed majorant over n, feeding `tail_term`) → A5 finite
+Order: A5 finite
 moment part (the cost/width QEX risk) → A6 export through `imap`. The
 Pólya representation Ξ(x) = 2∫₀^∞ Φ(t)cos(xt)dt stays a named input owned by
 qedjensen. The Davenport–Heilbronn control needs its own enclosure rung,
 because it has no Φ-type kernel.
 
-SUMMARY ok=13 warn=1 bug=0
+SUMMARY ok=18 warn=1 bug=0
 
-OUTCOME: QED (A0, A1, A2, A4). The A2 toolchain risk is resolved without a QEX:
+OUTCOME: QED (A0, A1, A2, A3, A4). The A2 toolchain risk is resolved without a QEX:
 Stdlib's arctan route to π is classical, but the cos route is clean and
 tunable. Layer qedanalytic stays OPEN.
