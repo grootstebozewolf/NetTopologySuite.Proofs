@@ -1,4 +1,4 @@
-# Hunt: qedanalytic rungs A0 (box under rational maps), A1 (exp enclosure), A2 (π enclosure), A3 (Φ and truncation), A4 (moment tails)
+# Hunt: qedanalytic rungs A0 (box under rational maps), A1 (exp enclosure), A2 (π enclosure), A3 (Φ and truncation), A4 (moment tails), A5 (finite moment parts)
 
 Layer `qedanalytic` of `qedinterval → qedpoly → qedroots → qedanalytic → qedjensen`
 (programme: `2026-11-20-jensen-hyperbolicity-certificate.md`). First code in
@@ -6,7 +6,7 @@ the layer. Its interface is fixed by `QedInterval.v`: produce `in_box p b`
 for the real J^{d,n}_Ξ coefficients.
 
 Provenance: Rocq 9.2, Flocq 4.2.2 (opam switch `nts-flocq`), base commit
-93ca159. All five probes compile with `Print Assumptions` limited to
+93ca159. All seven probes compile with `Print Assumptions` limited to
 `sig_not_dec`, `sig_forall_dec`, `functional_extensionality_dep`.
 
 | rung | claim | OUTCOME | artifact |
@@ -30,6 +30,15 @@ Provenance: Rocq 9.2, Flocq 4.2.2 (opam switch `nts-flocq`), base commit
 | A3+A4 | tails of Φ's moments: if ∫_T^∞ t^{2k}Φ exists then its absolute value is ≤ C_Φ·term(k,9,π,T)/λ; instance \|∫₁^∞ t⁴Φ(t)dt\| ≤ 2·10⁻⁷² | QED | `moment_tail`, `moment_tail_instance` |
 | A3 | cost note: `simpl` on `Q2R (4 # 10^74)` did not terminate in 100 s (it unfolds the power); `cbn [Qnum Qden]` plus a `vm_compute` equation for the constant is instant | finding (ok) | `moment_tail_instance` |
 | A4 | scope: the sum over n is now discharged by A3. Existence of the improper integral (`RIntInf` of t^{2k}Φ) is still a hypothesis: it needs local integrability of Φ on [0, X], which is the same tagged-sum/derivative-bound machinery as A5 | open (by design) | — |
+| A5a | Lipschitz ⇒ `RInt`: `LipIntFTC`'s dyadic antiderivative plus `tagged_ftc_lip` give the tagged integral on every [a,b] strictly inside a Lipschitz window | QED | `docs/h1-vacuity/QedAnalyticLocalInt.v : RInt_of_Lip` |
+| A5a | φ_n is differentiable with \|φ_n'\| ≤ K_c·e^{13Y}·n⁶exp(−πn²) on [0,Y]; Σ n⁶exp(−πn²) ≤ 2 (ratio ≤ 1/2); so Φ is Lipschitz on [0,Y] | QED | `phi_deriv`, `phi_deriv_bound`, `Phi_lip` |
+| A5a | local integrability: for 0 ≤ a ≤ b, t^{2k}Φ(t) has an `RInt` integral on [a,b] (through t^{2k}Φ(\|t\|), Lipschitz on [−1, b+1]). Discharges the A3/A4 "integral exists on [0,X]" hypothesis; existence of the improper integral over [0,∞) itself is A6 | QED | `moment_RInt` |
+| A5b | cellwise enclosure: on [x,y] ⊂ [0,1], each of 2π²n⁴t^{2k}e^{9t}E_n(t) and 3πn²t^{2k}e^{5t}E_n(t) is a product of four nonnegative monotone factors (E_n decreasing), enclosed by its values at the cell ends; n = 1,2,3 explicit, n ≥ 4 by the A3 remainder; cells glued by `RInt_chasles` with A5a for existence. No derivative bounds | QED | `docs/h1-vacuity/QedAnalyticMoment.v : nterm_sound`, `Rm_sound`, `gsum_sound`, checker `moment_check_sound` |
+| A5b | instance: 0.037 ≤ ∫₀¹Φ ≤ 0.090 (64 cells; true value 0.0621400973 by Simpson, 20000 nodes) | QED | `m0_finite_encl` |
+| A5b | width/cost (first order: width ≈ 3.4/c, relative ≈ 54/c for k = 0): see table below. d = 2 needs relative ≈ 0.5% per moment (Turán margins of γ_k = k!·m_k/(2k)! are 7.0%, 5.9%, 5.2%, 4.6%, 4.1% for n = 0..4), i.e. ≈ 11k cells at ≈ 0.1 s/cell ≈ 20 min `vm_compute` plus the same again at `Qed`. Reachable but expensive; a second-order rule (midpoint with a cellwise f'' bound from the same monotone pieces) would need ≈ 100–200 cells | finding (warn) | table |
+| A5b | cost note 3: precision coupling. `exp_encl` rounds to an ABSOLUTE grid 2^−p, so the inversion bound for exp(−16π) ≈ 10⁻²² came out ≈ 2^−p; times the remainder's ≈ 4.6·10⁷ coefficient it gave 1.6·10⁻⁷ at p = 48 and 10⁻² at p = 32. `Rm_q` now uses p = 200 once | finding (ok) | `Rm_q` |
+| A5b | cost note 4: a `match` on `exp_encl` at concrete arguments without a `return` clause made elaboration normalize the call (9 s for `Rm_q`, 27 s for `moment_encl`); explicit `return` annotations make both instant. File 77 s → 21 s | finding (ok) | `QedAnalyticMoment.v` header |
+| normalisation | with Φ as defined here (no factor 2), 8·∫₀^∞Φ = 0.49712… = ξ(1/2): the Pólya/de Bruijn–Newman form is H₀(x) = ∫₀^∞Φ(t)cos(xt)dt = Ξ(x/2)/8, not "Ξ(x) = 2∫Φcos". Jensen hyperbolicity is invariant under γ_k ↦ c·r^k·γ_k, so the certificate target is unchanged; the qedjensen hand-off must use this form | finding (ok) | numeric check, this session |
 
 Compile:
 
@@ -44,21 +53,24 @@ rocq c $P docs/h1-vacuity/QedAnalyticPi.v         # A2, 4 s (Stdlib only)
 rocq c $P docs/h1-vacuity/QedAnalyticExp.v        # A1, 5 s
 rocq c $P docs/h1-vacuity/QedAnalyticTail.v       # A4, 8 s (imports A1, A2)
 rocq c $P docs/h1-vacuity/QedAnalyticPhi.v        # A3, 4 s (imports A2, A4)
+for f in LipInt LipIntFTC TaggedIntegralChange; do rocq c -Q theories NTS.Proofs theories/$f.v; done
+rocq c $P docs/h1-vacuity/QedAnalyticLocalInt.v   # A5a, 6 s
+rocq c $P docs/h1-vacuity/QedAnalyticMoment.v     # A5b, 21 s (64-cell instance)
 ```
 
-All five are host-lane probes. They do not need `scripts/hunt_probe_smoke.sh`,
+All seven are host-lane probes. They do not need `scripts/hunt_probe_smoke.sh`,
 which covers only the Flocq lane.
 
 ## Remaining qedanalytic rungs
 
-Order: A5 finite
-moment part (the cost/width QEX risk) → A6 export through `imap`. The
-Pólya representation Ξ(x) = 2∫₀^∞ Φ(t)cos(xt)dt stays a named input owned by
-qedjensen. The Davenport–Heilbronn control needs its own enclosure rung,
+Order: A6 export (RIntInf existence over [0,∞) from A5a + A4 tails; moment
+boxes = A5b finite part + A4 tail; `imap` to J^{d,n}) → A5c second-order
+rule if d = 2 should not cost 30 min per moment. The representation
+H₀(x) = ∫₀^∞Φ(t)cos(xt)dt = Ξ(x/2)/8 stays a named input owned by qedjensen. The Davenport–Heilbronn control needs its own enclosure rung,
 because it has no Φ-type kernel.
 
-SUMMARY ok=18 warn=1 bug=0
+SUMMARY ok=26 warn=2 bug=0
 
-OUTCOME: QED (A0, A1, A2, A3, A4). The A2 toolchain risk is resolved without a QEX:
+OUTCOME: QED (A0, A1, A2, A3, A4, A5a, A5b); A5b width is first order (warn: d = 2 needs ≈ 11k cells). The A2 toolchain risk is resolved without a QEX:
 Stdlib's arctan route to π is classical, but the cos route is clean and
 tunable. Layer qedanalytic stays OPEN.
