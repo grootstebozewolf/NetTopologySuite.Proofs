@@ -50,7 +50,7 @@ Definition exp_termQ (y : Q) (i : nat) : Q := / inject_Z (Zfact i) * powQ y i.
 Fixpoint expS (y : Q) (k : nat) : Q :=
   match k with
   | O => exp_termQ y 0
-  | S k' => expS y k' + exp_termQ y (S k')
+  | S k' => Qred (expS y k' + exp_termQ y (S k'))
   end.
 
 Definition tailc (y : Q) (k : nat) : Q := powQ y (S k) / inject_Z (Zfact (S k)).
@@ -210,12 +210,18 @@ Proof.
   pose proof (INR_fact_lt_0 k). lra.
 Qed.
 
+(* `expS` reduces after each addition: same rational, but unreduced sums
+   multiply denominators (9024 vs 1055 bits at k = 16 for a 10^17
+   denominator argument). *)
+Lemma Q2R_Qred q : Q2R (Qred q) = Q2R q.
+Proof. apply Qeq_eqR, Qred_correct. Qed.
+
 Lemma Q2R_expS y k : Q2R (expS y k) = E1 (Q2R y) k.
 Proof.
-  unfold E1. induction k as [|k IH]; simpl expS; simpl sum_f_R0;
+  unfold E1. induction k as [|k IH]; cbn [expS sum_f_R0];
     unfold exp_termQ.
   - rewrite Q2R_mult, Q2R_inv, Q2R_Zfact, Q2R_powQ; [reflexivity|apply Zfact_nz].
-  - rewrite Q2R_plus, IH, Q2R_mult, Q2R_inv, Q2R_Zfact, Q2R_powQ;
+  - rewrite Q2R_Qred, Q2R_plus, IH, Q2R_mult, Q2R_inv, Q2R_Zfact, Q2R_powQ;
       [reflexivity|apply Zfact_nz].
 Qed.
 
