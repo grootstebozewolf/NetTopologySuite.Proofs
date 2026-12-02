@@ -6,7 +6,7 @@ the layer. Its interface is fixed by `QedInterval.v`: produce `in_box p b`
 for the real J^{d,n}_Ξ coefficients.
 
 Provenance: Rocq 9.2, Flocq 4.2.2 (opam switch `nts-flocq`), base commit
-93ca159. Both probes compile with `Print Assumptions` limited to
+93ca159. All three probes compile with `Print Assumptions` limited to
 `sig_not_dec`, `sig_forall_dec`, `functional_extensionality_dep`.
 
 | rung | claim | OUTCOME | artifact |
@@ -32,7 +32,7 @@ rocq c -Q theories NTS.Proofs theories/ExpSeriesClean.v   # full-lane only
 rocq c -Q theories NTS.Proofs docs/h1-vacuity/QedAnalyticExp.v
 ```
 
-Both are host-lane probes. They do not need `scripts/hunt_probe_smoke.sh`,
+All three are host-lane probes. They do not need `scripts/hunt_probe_smoke.sh`,
 which covers only the Flocq lane.
 
 ## Remaining qedanalytic rungs
