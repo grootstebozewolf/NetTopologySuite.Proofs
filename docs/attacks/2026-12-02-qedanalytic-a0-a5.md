@@ -35,10 +35,24 @@ Provenance: Rocq 9.2, Flocq 4.2.2 (opam switch `nts-flocq`), base commit
 | A5a | local integrability: for 0 ≤ a ≤ b, t^{2k}Φ(t) has an `RInt` integral on [a,b] (through t^{2k}Φ(\|t\|), Lipschitz on [−1, b+1]). Discharges the A3/A4 "integral exists on [0,X]" hypothesis; existence of the improper integral over [0,∞) itself is A6 | QED | `moment_RInt` |
 | A5b | cellwise enclosure: on [x,y] ⊂ [0,1], each of 2π²n⁴t^{2k}e^{9t}E_n(t) and 3πn²t^{2k}e^{5t}E_n(t) is a product of four nonnegative monotone factors (E_n decreasing), enclosed by its values at the cell ends; n = 1,2,3 explicit, n ≥ 4 by the A3 remainder; cells glued by `RInt_chasles` with A5a for existence. No derivative bounds | QED | `docs/h1-vacuity/QedAnalyticMoment.v : nterm_sound`, `Rm_sound`, `gsum_sound`, checker `moment_check_sound` |
 | A5b | instance: 0.037 ≤ ∫₀¹Φ ≤ 0.090 (64 cells; true value 0.0621400973 by Simpson, 20000 nodes) | QED | `m0_finite_encl` |
-| A5b | width/cost (first order: width ≈ 3.4/c, relative ≈ 54/c for k = 0): see table below. d = 2 needs relative ≈ 0.5% per moment (Turán margins of γ_k = k!·m_k/(2k)! are 7.0%, 5.9%, 5.2%, 4.6%, 4.1% for n = 0..4), i.e. ≈ 11k cells at ≈ 0.1 s/cell ≈ 20 min `vm_compute` plus the same again at `Qed`. Reachable but expensive; a second-order rule (midpoint with a cellwise f'' bound from the same monotone pieces) would need ≈ 100–200 cells | finding (warn) | table |
+| A5b | width/cost (first order: width ≈ 3.4/c, relative ≈ 54/c for k = 0): see table below. d = 2 needs relative ≈ 0.5% per moment (Turán margins of γ_k = k!·m_k/(2k)! are 7.0%, 5.9%, 5.2%, 4.6%, 4.1% for n = 0..4), i.e. ≈ 11k cells at ≈ 0.14 s/cell ≈ 26 min `vm_compute` plus the same again at `Qed`. Reachable but expensive; a second-order rule (midpoint with a cellwise f'' bound from the same monotone pieces) would need ≈ 100–200 cells | finding (warn) | table |
 | A5b | cost note 3: precision coupling. `exp_encl` rounds to an ABSOLUTE grid 2^−p, so the inversion bound for exp(−16π) ≈ 10⁻²² came out ≈ 2^−p; times the remainder's ≈ 4.6·10⁷ coefficient it gave 1.6·10⁻⁷ at p = 48 and 10⁻² at p = 32. `Rm_q` now uses p = 200 once | finding (ok) | `Rm_q` |
 | A5b | cost note 4: a `match` on `exp_encl` at concrete arguments without a `return` clause made elaboration normalize the call (9 s for `Rm_q`, 27 s for `moment_encl`); explicit `return` annotations make both instant. File 77 s → 21 s | finding (ok) | `QedAnalyticMoment.v` header |
 | normalisation | with Φ as defined here (no factor 2), 8·∫₀^∞Φ = 0.49712… = ξ(1/2): the Pólya/de Bruijn–Newman form is H₀(x) = ∫₀^∞Φ(t)cos(xt)dt = Ξ(x/2)/8, not "Ξ(x) = 2∫Φcos". Jensen hyperbolicity is invariant under γ_k ↦ c·r^k·γ_k, so the certificate target is unchanged; the qedjensen hand-off must use this form | finding (ok) | numeric check, this session |
+
+A5b width/cost table (`vm_compute` of `moment_encl k c`, this session; `Qed`
+re-check roughly doubles the time; truth by Simpson with 20000 nodes):
+
+| k | cells c | certified box for ∫₀¹ t^{2k}Φ | width | relative | contains truth | time |
+|---|---|---|---|---|---|---|
+| 0 | 64 | [0.037, 0.090] (`m0_finite_encl`, QED) | 5.3·10⁻² | 85% | yes (0.0621400973) | 9 s |
+| 0 | 256 | [0.0556949832, 0.0687778119] | 1.31·10⁻² | 21% | yes | 37 s |
+| 0 | 1024 | [0.0605112170, 0.0637810200] | 3.27·10⁻³ | 5.3% | yes | 146 s |
+| 1 | 256 | [6.043352·10⁻⁴, 8.379315·10⁻⁴] | 2.34·10⁻⁴ | 33% | yes (7.1787·10⁻⁴) | 37 s |
+| 2 | 256 | [1.91378·10⁻⁵, 2.74759·10⁻⁵] | 8.34·10⁻⁶ | 36% | yes (2.3147·10⁻⁵) | 37 s |
+
+Cost is ≈ 0.14 s per cell, linear in c; width is ∝ 1/c. Extrapolated: 0.5%
+relative (d = 2 at n = 0) needs c ≈ 11k, ≈ 26 min per moment for `vm_compute`.
 
 Compile:
 
