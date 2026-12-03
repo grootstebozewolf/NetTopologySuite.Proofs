@@ -1,4 +1,4 @@
-# Hunt: qedanalytic rungs A0 (box under rational maps), A1 (exp enclosure), A2 (π enclosure), A3 (Φ and truncation), A4 (moment tails), A5 (finite moment parts)
+# Hunt: qedanalytic rungs A0 (box under rational maps), A1 (exp enclosure), A2 (π enclosure), A3 (Φ and truncation), A4 (moment tails), A5 (finite moment parts), A6 (export)
 
 Layer `qedanalytic` of `qedinterval → qedpoly → qedroots → qedanalytic → qedjensen`
 (programme: `2026-11-20-jensen-hyperbolicity-certificate.md`). First code in
@@ -6,7 +6,7 @@ the layer. Its interface is fixed by `QedInterval.v`: produce `in_box p b`
 for the real J^{d,n}_Ξ coefficients.
 
 Provenance: Rocq 9.2, Flocq 4.2.2 (opam switch `nts-flocq`), base commit
-93ca159. All seven probes compile with `Print Assumptions` limited to
+93ca159. All eight probes compile with `Print Assumptions` limited to
 `sig_not_dec`, `sig_forall_dec`, `functional_extensionality_dep`.
 
 | rung | claim | OUTCOME | artifact |
@@ -39,6 +39,12 @@ Provenance: Rocq 9.2, Flocq 4.2.2 (opam switch `nts-flocq`), base commit
 | A5b | cost note 3: precision coupling. `exp_encl` rounds to an ABSOLUTE grid 2^−p, so the inversion bound for exp(−16π) ≈ 10⁻²² came out ≈ 2^−p; times the remainder's ≈ 4.6·10⁷ coefficient it gave 1.6·10⁻⁷ at p = 48 and 10⁻² at p = 32. `Rm_q` now uses p = 200 once | finding (ok) | `Rm_q` |
 | A5b | cost note 4: a `match` on `exp_encl` at concrete arguments without a `return` clause made elaboration normalize the call (9 s for `Rm_q`, 27 s for `moment_encl`); explicit `return` annotations make both instant. File 77 s → 21 s | finding (ok) | `QedAnalyticMoment.v` header |
 | normalisation | with Φ as defined here (no factor 2), 8·∫₀^∞Φ = 0.49712… = ξ(1/2): the Pólya/de Bruijn–Newman form is H₀(x) = ∫₀^∞Φ(t)cos(xt)dt = Ξ(x/2)/8, not "Ξ(x) = 2∫Φcos". Jensen hyperbolicity is invariant under γ_k ↦ c·r^k·γ_k, so the certificate target is unchanged; the qedjensen hand-off must use this form | finding (ok) | numeric check, this session |
+| A6 | decay on [1,∞): \|t^{2k}Φ(t)\| ≤ K_k·e^{−λ_k(t−1)}, λ_k = 4πe⁴ − 9 − 2k > 0 for k ≤ 100 (e⁴ ≥ 33 from the series) | QED | `docs/h1-vacuity/QedAnalyticExport.v : fk_decay`, `lam1_pos`, `seg_bound` |
+| A6 | the moments exist: J_n = ∫₀^{n+1} as an explicit value (`lipF` of A5a's Lipschitz bound) is Cauchy, `mom k` is its `R_complete` limit, `RIntInf (t^{2k}Φ) 0 (mom k)`, and \|∫₀^T − mom k\| ≤ (K_k/λ_k)e^{−λ_k(T−1)}. Discharges A4's existence hypothesis | QED | `mom_RIntInf`, `mom_near` |
+| A6 | moment boxes: A5b finite box widened by a rational tailQ k ≥ K_k/λ_k (≈ 3·10⁻⁷³ at k = 0) | QED | `mom_encl_box`, `mboxes_sound` |
+| A6 | export: A0's `imap` with rational weights w(d,n,j) = C(d,j)(n+j)!/(2(n+j))! gives `in_box` for Jcoef d n j = w(d,n,j)·mom(n+j), for n + d ≤ 100 | QED | `jensen_in_box` |
+| A6 | instance J^{2,0} (64 cells per moment): certified, well-formed box c₀ ∈ [0.0374, 0.0900], c₁ ∈ [2.95·10⁻⁴, 1.25·10⁻³], c₂ ∈ [7.1·10⁻⁷, 3.6·10⁻⁶]; true values 0.0621, 7.18·10⁻⁴, 1.93·10⁻⁶. The box admits a negative discriminant (true c₁² − 4c₀c₂ ≈ 3.6·10⁻⁸, a 7% margin), so `box_cert` cannot accept it: the pipeline is complete, the width is not. Box computed by `vm_compute` (33 s); the `Qed` instance did not finish in 10 min and is not committed yet | warn (width; instance Qed pending) | `jensen_in_box` + `vm_compute` |
+| A6 | cost note 5: `simpl in E` on `mboxes` tried to reduce `moment_encl` on symbolic arguments and did not finish in 2 min; `cbn [mboxes]` is instant | finding (ok) | `mboxes_sound` |
 
 A5b width/cost table (`vm_compute` of `moment_encl k c`, this session; `Qed`
 re-check roughly doubles the time; truth by Simpson with 20000 nodes):
@@ -70,21 +76,23 @@ rocq c $P docs/h1-vacuity/QedAnalyticPhi.v        # A3, 4 s (imports A2, A4)
 for f in LipInt LipIntFTC TaggedIntegralChange; do rocq c -Q theories NTS.Proofs theories/$f.v; done
 rocq c $P docs/h1-vacuity/QedAnalyticLocalInt.v   # A5a, 6 s
 rocq c $P docs/h1-vacuity/QedAnalyticMoment.v     # A5b, 21 s (64-cell instance)
+rocq c $P docs/h1-vacuity/QedAnalyticBoxMap.v     # A0 again, with $P (A6 imports it as QedProbe)
+rocq c $P docs/h1-vacuity/QedAnalyticExport.v     # A6
 ```
 
-All seven are host-lane probes. They do not need `scripts/hunt_probe_smoke.sh`,
+All eight are host-lane probes. They do not need `scripts/hunt_probe_smoke.sh`,
 which covers only the Flocq lane.
 
 ## Remaining qedanalytic rungs
 
-Order: A6 export (RIntInf existence over [0,∞) from A5a + A4 tails; moment
-boxes = A5b finite part + A4 tail; `imap` to J^{d,n}) → A5c second-order
-rule if d = 2 should not cost 30 min per moment. The representation
+Order: A5c second-order rule (midpoint with a cellwise f'' bound from the
+same monotone pieces), so that J^{2,n} boxes are narrow enough for
+`box_cert` at ≈ 100–200 cells instead of ≈ 11k; then qedjensen. The representation
 H₀(x) = ∫₀^∞Φ(t)cos(xt)dt = Ξ(x/2)/8 stays a named input owned by qedjensen. The Davenport–Heilbronn control needs its own enclosure rung,
 because it has no Φ-type kernel.
 
-SUMMARY ok=26 warn=2 bug=0
+SUMMARY ok=31 warn=3 bug=0
 
-OUTCOME: QED (A0, A1, A2, A3, A4, A5a, A5b); A5b width is first order (warn: d = 2 needs ≈ 11k cells). The A2 toolchain risk is resolved without a QEX:
+OUTCOME: QED (A0–A6): certified Jensen coefficient boxes for the moments of Φ exist end to end. Width is first order (warn: d = 2 needs ≈ 11k cells per moment, or A5c). The A2 toolchain risk is resolved without a QEX:
 Stdlib's arctan route to π is classical, but the cos route is clean and
 tunable. Layer qedanalytic stays OPEN.
