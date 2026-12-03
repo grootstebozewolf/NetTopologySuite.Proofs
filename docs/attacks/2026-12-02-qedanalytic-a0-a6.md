@@ -43,8 +43,9 @@ Provenance: Rocq 9.2, Flocq 4.2.2 (opam switch `nts-flocq`), base commit
 | A6 | the moments exist: J_n = ∫₀^{n+1} as an explicit value (`lipF` of A5a's Lipschitz bound) is Cauchy, `mom k` is its `R_complete` limit, `RIntInf (t^{2k}Φ) 0 (mom k)`, and \|∫₀^T − mom k\| ≤ (K_k/λ_k)e^{−λ_k(T−1)}. Discharges A4's existence hypothesis | QED | `mom_RIntInf`, `mom_near` |
 | A6 | moment boxes: A5b finite box widened by a rational tailQ k ≥ K_k/λ_k (≈ 3·10⁻⁷³ at k = 0) | QED | `mom_encl_box`, `mboxes_sound` |
 | A6 | export: A0's `imap` with rational weights w(d,n,j) = C(d,j)(n+j)!/(2(n+j))! gives `in_box` for Jcoef d n j = w(d,n,j)·mom(n+j), for n + d ≤ 100 | QED | `jensen_in_box` |
-| A6 | instance J^{2,0} (64 cells per moment): certified, well-formed box c₀ ∈ [0.0374, 0.0900], c₁ ∈ [2.95·10⁻⁴, 1.25·10⁻³], c₂ ∈ [7.1·10⁻⁷, 3.6·10⁻⁶]; true values 0.0621, 7.18·10⁻⁴, 1.93·10⁻⁶. The box admits a negative discriminant (true c₁² − 4c₀c₂ ≈ 3.6·10⁻⁸, a 7% margin), so `box_cert` cannot accept it: the pipeline is complete, the width is not. Box computed by `vm_compute` (33 s); the `Qed` instance did not finish in 10 min and is not committed yet | warn (width; instance Qed pending) | `jensen_in_box` + `vm_compute` |
+| A6 | instance J^{2,0} (64 cells per moment): certified, well-formed box c₀ ∈ [0.0374, 0.0900], c₁ ∈ [2.95·10⁻⁴, 1.25·10⁻³], c₂ ∈ [7.1·10⁻⁷, 3.6·10⁻⁶]; true values 0.0621, 7.18·10⁻⁴, 1.93·10⁻⁶. The box admits a negative discriminant (true c₁² − 4c₀c₂ ≈ 3.6·10⁻⁸, a 7% margin), so `box_cert` cannot accept it: the pipeline is complete, the width is not | QED (pipeline) / warn (width) | `J20_in_box` |
 | A6 | cost note 5: `simpl in E` on `mboxes` tried to reduce `moment_encl` on symbolic arguments and did not finish in 2 min; `cbn [mboxes]` is instant | finding (ok) | `mboxes_sound` |
+| A6 | cost note 6: an instance stated through a wrapper constant (`J20 := …`, `J20_ok := match J20 …`) passed every tactic but its `Qed` did not finish in 25 min: `destruct J20 eqn:E` / `unfold J20_ok in H` leave conversions the kernel settles by evaluating `mboxes` lazily, outside the VM. Stating it on the explicit term through generic `okf` / `imapf` lemmas (case analysis on a variable) makes the file 85 s | finding (ok) | `okf_some`, `imapf_some` |
 
 A5b width/cost table (`vm_compute` of `moment_encl k c`, this session; `Qed`
 re-check roughly doubles the time; truth by Simpson with 20000 nodes):
@@ -77,7 +78,7 @@ for f in LipInt LipIntFTC TaggedIntegralChange; do rocq c -Q theories NTS.Proofs
 rocq c $P docs/h1-vacuity/QedAnalyticLocalInt.v   # A5a, 6 s
 rocq c $P docs/h1-vacuity/QedAnalyticMoment.v     # A5b, 21 s (64-cell instance)
 rocq c $P docs/h1-vacuity/QedAnalyticBoxMap.v     # A0 again, with $P (A6 imports it as QedProbe)
-rocq c $P docs/h1-vacuity/QedAnalyticExport.v     # A6
+rocq c $P docs/h1-vacuity/QedAnalyticExport.v     # A6, 85 s (J^{2,0} instance)
 ```
 
 All eight are host-lane probes. They do not need `scripts/hunt_probe_smoke.sh`,
@@ -91,7 +92,7 @@ same monotone pieces), so that J^{2,n} boxes are narrow enough for
 H₀(x) = ∫₀^∞Φ(t)cos(xt)dt = Ξ(x/2)/8 stays a named input owned by qedjensen. The Davenport–Heilbronn control needs its own enclosure rung,
 because it has no Φ-type kernel.
 
-SUMMARY ok=31 warn=3 bug=0
+SUMMARY ok=32 warn=3 bug=0
 
 OUTCOME: QED (A0–A6): certified Jensen coefficient boxes for the moments of Φ exist end to end. Width is first order (warn: d = 2 needs ≈ 11k cells per moment, or A5c). The A2 toolchain risk is resolved without a QEX:
 Stdlib's arctan route to π is classical, but the cos route is clean and

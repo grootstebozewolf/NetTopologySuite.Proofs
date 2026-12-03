@@ -428,6 +428,45 @@ Proof.
 Qed.
 
 
+
+(* ------------------------------------------------------------------ *)
+(* Instance: J^{2,0} end to end (64 cells per moment).                 *)
+
+Definition imapf (rows : list (list Q)) (o : option box) : option box :=
+  match o return option box with Some b => Some (imap rows b) | None => None end.
+
+Definition okf (o : option box) : bool :=
+  match o return bool with Some b => box_wf b | None => false end.
+
+(* Case analysis happens on a variable `o`, never on the computed term,
+   and the instance is stated on the explicit term (no wrapper constant):
+   `destruct` on, or `unfold` of, a constant standing for the computation
+   made the kernel convert by evaluating `mboxes` lazily at Qed (did not
+   finish in 25 min). *)
+Lemma okf_some (o : option box) : okf o = true -> exists b, o = Some b /\ box_wf b = true.
+Proof. unfold okf. destruct o as [b|]; [intros H; now exists b|discriminate]. Qed.
+
+Lemma imapf_some (o : option box) (rows : list (list Q)) b :
+  imapf rows o = Some b -> exists b0, o = Some b0 /\ b = imap rows b0.
+Proof. unfold imapf. destruct o as [b0|]; [intros H; injection H as <-; now exists b0|discriminate]. Qed.
+
+(* The pipeline runs and the certified box is well formed.  Numerically
+   (hunt ticket): c0 in [0.0374, 0.0900], c1 in [2.95e-4, 1.25e-3],
+   c2 in [7.1e-7, 3.6e-6]; true values 0.0621, 7.18e-4, 1.93e-6.  The box
+   admits a negative discriminant, so `box_cert` cannot accept it at this
+   width (d = 2 margin is 7%). *)
+Theorem J20_in_box :
+  exists b, imapf (jrows 2 0) (mboxes 64 (seq 0 3)) = Some b /\ box_wf b = true /\
+    in_box (map (Jcoef 2 0) (seq 0 3)) b.
+Proof.
+  assert (H : okf (imapf (jrows 2 0) (mboxes 64 (seq 0 3))) = true) by (vm_compute; reflexivity).
+  destruct (okf_some _ H) as [b [E Hwf]].
+  exists b. split; [exact E|]. split; [exact Hwf|].
+  destruct (imapf_some _ _ _ E) as [b0 [Eb ->]].
+  apply (jensen_in_box 2 0 64 b0); [lia|lia|exact Eb].
+Qed.
+
 Print Assumptions mom_RIntInf.
 Print Assumptions mom_encl_box.
 Print Assumptions jensen_in_box.
+Print Assumptions J20_in_box.
