@@ -22,7 +22,10 @@
    (3.14159265 < PI < 3.14159266).
 
    Probe lane (docs/h1-vacuity/); not in _CoqProject.full.
-   Compile: rocq c docs/h1-vacuity/QedAnalyticPi.v  (Stdlib only)
+   Compile: rocq c -Q docs/h1-vacuity QedProbe docs/h1-vacuity/QedAnalyticQ.v
+            rocq c -Q docs/h1-vacuity QedProbe docs/h1-vacuity/QedAnalyticPi.v
+   Stdlib only, plus the shared probe module QedAnalyticQ.v (itself
+   Stdlib only: powQ, Zfact, Qltb, Q2R bridges); no NTS.Proofs import.
 
    Author: NetTopologySuite.Proofs contributors
    License: BSD-3-Clause (see LICENSE)
@@ -30,14 +33,10 @@
      Assisted-by: Claude
 *)
 From Stdlib Require Import Reals QArith Qreals Lra Lia.
+(* powQ, Zfact, Qltb and their Q2R bridges (Stdlib-only module). *)
+From QedProbe Require Import QedAnalyticQ.
 
 Local Open Scope Q_scope.
-
-Fixpoint powQ (a : Q) (k : nat) : Q :=
-  match k with O => 1 | S k' => a * powQ a k' end.
-
-Fixpoint Zfact (k : nat) : Z :=
-  match k with O => 1%Z | S k' => (Z.of_nat (S k') * Zfact k')%Z end.
 
 Definition cos_termQ (a : Q) (i : nat) : Q :=
   powQ (-1) i * (powQ a (2 * i) / inject_Z (Zfact (2 * i))).
@@ -48,8 +47,6 @@ Fixpoint cosQ (a : Q) (n : nat) : Q :=
   | S n' => cosQ a n' + cos_termQ a (S n')
   end.
 
-Definition Qltb (a b : Q) : bool := negb (Qle_bool b a).
-
 (* Boolean certificates; `n` is the Taylor order knob. *)
 Definition pi_lo_cert (q : Q) (n : nat) : bool :=
   Qle_bool 0 q && Qle_bool q 2 && Qltb 0 (cosQ q (2 * n + 1)).
@@ -58,41 +55,12 @@ Definition pi_hi_cert (q : Q) (n : nat) : bool :=
 
 Local Open Scope R_scope.
 
-Lemma Qltb_spec a b : Qltb a b = true -> Q2R a < Q2R b.
-Proof.
-  unfold Qltb. intros H. apply Qlt_Rlt.
-  apply Qnot_le_lt. intros Hle. apply Qle_bool_iff in Hle.
-  rewrite Hle in H. discriminate.
-Qed.
-
-Lemma Q2R_powQ a k : Q2R (powQ a k) = Q2R a ^ k.
-Proof.
-  induction k as [|k IH]; simpl.
-  - unfold Q2R; simpl; field.
-  - now rewrite Q2R_mult, IH.
-Qed.
-
-Lemma Q2R_inject_Z z : Q2R (inject_Z z) = IZR z.
-Proof. unfold Q2R, inject_Z; simpl. field. Qed.
-
-Lemma Zfact_INR k : IZR (Zfact k) = INR (Factorial.fact k).
-Proof.
-  induction k as [|k IH].
-  - reflexivity.
-  - change (Zfact (S k)) with (Z.of_nat (S k) * Zfact k)%Z.
-    change (Factorial.fact (S k)) with (S k * Factorial.fact k)%nat.
-    rewrite mult_IZR, IH, <- INR_IZR_INZ, <- mult_INR. reflexivity.
-Qed.
-
 Lemma Zfact_pos k : (0 < Zfact k)%Z.
 Proof.
   induction k as [|k IH]; [reflexivity|].
   change (Zfact (S k)) with (Z.of_nat (S k) * Zfact k)%Z.
   apply Z.mul_pos_pos; lia.
 Qed.
-
-Lemma Q2R_0 : Q2R 0 = 0.
-Proof. unfold Q2R; simpl. field. Qed.
 
 Lemma Q2R_m1 : Q2R (-1) = -1.
 Proof. unfold Q2R; simpl. field. Qed.

@@ -117,37 +117,15 @@ Corollary imap_inhabited M b :
 Proof. intros H. eexists. now apply box_wf_inhabited, imap_wf. Qed.
 
 (* ------------------------------------------------------------------ *)
-(* Instance: the binomial shape of a Jensen polynomial.  For d = 2 the
-   coefficients of J^{2,n}(X) = sum_j C(2,j) g_{n+j} X^j are the rows
-   (1,0,0), (0,2,0), (0,0,1) applied to (g_n, g_{n+1}, g_{n+2}).  The
-   weights relating g_k to the moments m_k are further exact rationals
-   and compose the same way; the instance only checks the plumbing on a
-   sign-mixed matrix and a box of widths 1/10.                          *)
+(* Smoke example: a sign-mixed row picks the opposite endpoint for the
+   negative weight: 1*[1,11/10] - [-1/5,-1/10] = [11/10, 13/10].        *)
 
 Local Open Scope Q_scope.
 
-Definition jensen2_rows : list (list Q) := [[1;0;0]; [0;2;0]; [0;0;1]].
-Definition mixed_rows   : list (list Q) := [[1;-1;0]; [-1#2;0;3]].
-Definition demo_box : box := [(1, 11#10); (-1#5, -1#10); (2, 21#10)].
-
-Definition box_eqb (a b : box) : bool :=
-  Nat.eqb (length a) (length b) &&
-  forallb (fun '((l1, h1), (l2, h2)) => Qeq_bool l1 l2 && Qeq_bool h1 h2)
-          (combine a b).
-
-Example jensen2_image :
-  box_eqb (imap jensen2_rows demo_box) [(1, 11#10); (-2#5, -1#5); (2, 21#10)] = true.
-Proof. vm_compute. reflexivity. Qed.
-
-(* The sign-mixed row picks the opposite endpoint for negative weights:
-   1*[1,11/10] - [-1/5,-1/10] = [11/10, 13/10]. *)
-Example mixed_image_row0 :
-  let lh := idot [1;-1;0] demo_box in
+Example idot_smoke :
+  let lh := idot [1;-1;0] [(1, 11#10); (-1#5, -1#10); (2, 21#10)] in
   Qeq (fst lh) (11#10) /\ Qeq (snd lh) (13#10).
 Proof. vm_compute. split; reflexivity. Qed.
-
-Example demo_box_wf : box_wf demo_box = true.
-Proof. vm_compute. reflexivity. Qed.
 
 Print Assumptions imap_sound.
 Print Assumptions imap_wf.

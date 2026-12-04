@@ -24,7 +24,11 @@
 
    Probe lane (docs/h1-vacuity/); not in _CoqProject.full.
    Compile: rocq c -Q theories NTS.Proofs theories/ExpSeriesClean.v
-            rocq c -Q theories NTS.Proofs docs/h1-vacuity/QedAnalyticExp.v
+            rocq c -Q docs/h1-vacuity QedProbe docs/h1-vacuity/QedAnalyticQ.v
+            rocq c -Q theories NTS.Proofs -Q docs/h1-vacuity QedProbe \
+                   docs/h1-vacuity/QedAnalyticExp.v
+   Shared rational helpers (powQ, Zfact, Qltb, Q2R bridges) live in
+   QedAnalyticQ.v and are re-exported here.
 
    Author: NetTopologySuite.Proofs contributors
    License: BSD-3-Clause (see LICENSE)
@@ -33,17 +37,13 @@
 *)
 From Stdlib Require Import Reals QArith Qround Qreals Lra Lia Factorial.
 From NTS.Proofs Require Import ExpSeriesClean.
+(* powQ, Zfact, Qltb and their Q2R bridges; re-exported for A3-A6. *)
+From QedProbe Require Export QedAnalyticQ.
 
 (* ------------------------------------------------------------------ *)
 (* Exact rational side.                                                *)
 
 Local Open Scope Q_scope.
-
-Fixpoint powQ (a : Q) (k : nat) : Q :=
-  match k with O => 1 | S k' => a * powQ a k' end.
-
-Fixpoint Zfact (k : nat) : Z :=
-  match k with O => 1%Z | S k' => (Z.of_nat (S k') * Zfact k')%Z end.
 
 Definition exp_termQ (y : Q) (i : nat) : Q := / inject_Z (Zfact i) * powQ y i.
 
@@ -54,8 +54,6 @@ Fixpoint expS (y : Q) (k : nat) : Q :=
   end.
 
 Definition tailc (y : Q) (k : nat) : Q := powQ y (S k) / inject_Z (Zfact (S k)).
-
-Definition Qltb (a b : Q) : bool := negb (Qle_bool b a).
 
 (* Dyadic outward rounding at precision 2^-p. *)
 Definition den (p : nat) : Z := Z.pow 2 (Z.of_nat p).
@@ -164,18 +162,6 @@ Qed.
 (* ------------------------------------------------------------------ *)
 (* Bridges Q -> R.                                                     *)
 
-Lemma Q2R_0 : Q2R 0 = 0.
-Proof. unfold Q2R; simpl. field. Qed.
-Lemma Q2R_1 : Q2R 1 = 1.
-Proof. unfold Q2R; simpl. field. Qed.
-
-Lemma Qltb_spec a b : Qltb a b = true -> Q2R a < Q2R b.
-Proof.
-  unfold Qltb. intros H. apply Qlt_Rlt.
-  apply Qnot_le_lt. intros Hle. apply Qle_bool_iff in Hle.
-  rewrite Hle in H. discriminate.
-Qed.
-
 Lemma Qle_bool_R a b : Qle_bool a b = true -> Q2R a <= Q2R b.
 Proof. intros H. now apply Qle_Rle, Qle_bool_iff. Qed.
 
@@ -183,22 +169,6 @@ Lemma Qle_bool_false_R a b : Qle_bool a b = false -> Q2R b < Q2R a.
 Proof.
   intros H. apply Qlt_Rlt, Qnot_le_lt. intros Hle.
   apply Qle_bool_iff in Hle. congruence.
-Qed.
-
-Lemma Q2R_powQ a k : Q2R (powQ a k) = Q2R a ^ k.
-Proof.
-  induction k as [|k IH]; simpl; [apply Q2R_1|]. now rewrite Q2R_mult, IH.
-Qed.
-
-Lemma Q2R_inject_Z z : Q2R (inject_Z z) = IZR z.
-Proof. unfold Q2R, inject_Z; simpl. field. Qed.
-
-Lemma Zfact_INR k : IZR (Zfact k) = INR (fact k).
-Proof.
-  induction k as [|k IH]; [reflexivity|].
-  change (Zfact (S k)) with (Z.of_nat (S k) * Zfact k)%Z.
-  change (fact (S k)) with (S k * fact k)%nat.
-  rewrite mult_IZR, IH, <- INR_IZR_INZ, <- mult_INR. reflexivity.
 Qed.
 
 Lemma Q2R_Zfact k : Q2R (inject_Z (Zfact k)) = INR (fact k).
