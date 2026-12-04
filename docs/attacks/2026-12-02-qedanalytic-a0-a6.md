@@ -86,8 +86,10 @@ rocq c $P docs/h1-vacuity/QedAnalyticBoxMap.v     # A0 again, with $P (A6 import
 rocq c $P docs/h1-vacuity/QedAnalyticExport.v     # A6, 85 s (J^{2,0} instance)
 ```
 
-All eight are host-lane probes. They do not need `scripts/hunt_probe_smoke.sh`,
-which covers only the Flocq lane.
+All eight are host-lane probes. `scripts/hunt_probe_smoke.sh` covers only the
+Flocq lane; CI compiles these eight in the `host-probes` job via
+`scripts/host_probe_smoke.sh` (or locally: `make host-probes`), which also
+fails on any Print Assumptions axiom outside the Stdlib-Reals allowlist.
 
 ## Remaining qedanalytic rungs
 

@@ -58,7 +58,9 @@ lines-only builds).
 - Hunt tickets (claim-attacker): `docs/attacks/YYYY-MM-DD-<slug>.md` with an
   `OUTCOME` line. Qed-claiming probes live in `docs/h1-vacuity/` and are
   smoke-compiled by the flocq job (`scripts/hunt_probe_smoke.sh`), not
-  product modules in `_CoqProject.full`.
+  product modules in `_CoqProject.full`. Host-lane probes that import
+  `_CoqProject.full`-only `theories/` modules or each other (`QedProbe`)
+  go in `scripts/host_probe_smoke.sh` instead (CI job `host-probes`).
 - There is no solution file; build/test per-project by path.
 
 ## Agent skills
