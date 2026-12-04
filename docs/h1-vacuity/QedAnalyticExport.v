@@ -15,8 +15,12 @@
       bound tailQ k >= K_k / lam_k                            (`mom_box`).
    4. Export: A0's `imap` with the rational weights
         w(d,n,j) = C(d,j) (n+j)! / (2(n+j))!
-      gives `in_box` for the Jensen coefficients
-        Jcoef d n j = w(d,n,j) * mom (n+j)                    (`jensen_in_box`).
+      gives `in_box` for the Jensen coefficients OF H0, NOT OF Xi:
+        JcoefH0 d n j = w(d,n,j) * mom (n+j)                    (`jensen_in_box`).
+      H0(x) = int_0^oo Phi(t) cos(xt) dt = Xi(x/2)/8, so the corresponding
+      Jensen coefficients of Xi(t) = xi(1/2 + it) are 8 * 4^(n+j) times
+      larger.  The factor c * r^(n+j) does not change hyperbolicity of
+      J^{d,n}, but these numbers are H0's, not Xi's.
 
    Normalisation (recorded in the hunt ticket): with Phi as defined here,
    int_0^oo Phi(t) cos(xt) dt = Xi(x/2)/8, so mom k / (2k)! are the
@@ -400,7 +404,9 @@ Definition jrow (d n j : nat) : list Q := repeat 0 (n + j) ++ [wQ d n j].
 Definition jrows (d n : nat) : list (list Q) := map (jrow d n) (seq 0 (S d)).
 Local Open Scope R_scope.
 
-Definition Jcoef (d n j : nat) : R := Q2R (wQ d n j) * mom (n + j).
+(* Jensen coefficient j of J^{d,n} for H0 = Xi(x/2)/8 (gamma_k = k! mom k / (2k)!).
+   The Xi coefficient is 8 * 4^(n+j) * JcoefH0 d n j. *)
+Definition JcoefH0 (d n j : nat) : R := Q2R (wQ d n j) * mom (n + j).
 
 Lemma rdot_single i w p :
   (i < length p)%nat -> rdot (repeat 0%Q i ++ [w]) p = Q2R w * nth i p 0.
@@ -413,16 +419,16 @@ Qed.
 (* A6 HEADLINE 2: certified boxes for the Jensen coefficients. *)
 Theorem jensen_in_box d n c b :
   (n + d <= 100)%nat -> (1 <= c)%nat -> mboxes c (seq 0 (S (n + d))) = Some b ->
-  in_box (map (Jcoef d n) (seq 0 (S d))) (imap (jrows d n) b).
+  in_box (map (JcoefH0 d n) (seq 0 (S d))) (imap (jrows d n) b).
 Proof.
   intros Hnd Hc E.
   assert (Hks : Forall (fun k => (k <= 100)%nat) (seq 0 (S (n + d)))).
   { apply Forall_forall. intros k Hin. apply in_seq in Hin. lia. }
   pose proof (imap_sound (jrows d n) _ _ (mboxes_sound c _ b Hc Hks E)) as H.
-  replace (map (Jcoef d n) (seq 0 (S d))) with (rmap (jrows d n) (map mom (seq 0 (S (n + d))))).
+  replace (map (JcoefH0 d n) (seq 0 (S d))) with (rmap (jrows d n) (map mom (seq 0 (S (n + d))))).
   - exact H.
   - unfold rmap, jrows. rewrite map_map. apply map_ext_in. intros j Hj. apply in_seq in Hj.
-    unfold jrow, Jcoef. rewrite rdot_single by (rewrite length_map, length_seq; lia).
+    unfold jrow, JcoefH0. rewrite rdot_single by (rewrite length_map, length_seq; lia).
     f_equal. rewrite (nth_indep _ 0 (mom 0)) by (rewrite length_map, length_seq; lia).
     rewrite map_nth, seq_nth by lia. reflexivity.
 Qed.
@@ -457,7 +463,7 @@ Proof. unfold imapf. destruct o as [b0|]; [intros H; injection H as <-; now exis
    width (d = 2 margin is 7%). *)
 Theorem J20_in_box :
   exists b, imapf (jrows 2 0) (mboxes 64 (seq 0 3)) = Some b /\ box_wf b = true /\
-    in_box (map (Jcoef 2 0) (seq 0 3)) b.
+    in_box (map (JcoefH0 2 0) (seq 0 3)) b.
 Proof.
   assert (H : okf (imapf (jrows 2 0) (mboxes 64 (seq 0 3))) = true) by (vm_compute; reflexivity).
   destruct (okf_some _ H) as [b [E Hwf]].

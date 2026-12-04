@@ -28,7 +28,7 @@
    (RIntInf); it needs local integrability of Phi on [0, X] (rung A5/A6).
 
    Probe lane (docs/h1-vacuity/); not in _CoqProject.full.
-   Compile: see docs/attacks/2026-12-02-qedanalytic-a0-a4.md, then
+   Compile: see docs/attacks/2026-12-02-qedanalytic-a0-a6.md, then
      rocq c -Q theories NTS.Proofs -Q docs/h1-vacuity QedProbe docs/h1-vacuity/QedAnalyticPhi.v
 
    Author: NetTopologySuite.Proofs contributors

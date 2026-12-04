@@ -1,3 +1,8 @@
+<!-- doc-kind: finding
+date: 2026-12-02
+Provenance: 93ca159ecdab3c057665b54b9d20250e0e2c0b9e
+Theorems: `QedAnalyticBoxMap.v : imap_sound`, `QedAnalyticBoxMap.v : imap_wf`, `QedAnalyticPi.v : pi_lo_cert_sound`, `QedAnalyticPi.v : pi_hi_cert_sound`, `QedAnalyticPi.v : PI_encl`, `QedAnalyticExp.v : exp_small_encl`, `QedAnalyticExp.v : exp_encl_sound`, `QedAnalyticExp.v : exp_check_sound`, `QedAnalyticTail.v : tail_exp_majorant`, `QedAnalyticTail.v : term_majorant`, `QedAnalyticTail.v : tail_term`, `QedAnalyticPhi.v : Phi_remainder`, `QedAnalyticPhi.v : Phi_majorant`, `QedAnalyticPhi.v : moment_tail`, `QedAnalyticLocalInt.v : RInt_of_Lip`, `QedAnalyticLocalInt.v : Phi_lip`, `QedAnalyticLocalInt.v : moment_RInt`, `QedAnalyticMoment.v : moment_check_sound`, `QedAnalyticMoment.v : m0_finite_encl`, `QedAnalyticExport.v : mom_RIntInf`, `QedAnalyticExport.v : mom_encl_box`, `QedAnalyticExport.v : jensen_in_box`, `QedAnalyticExport.v : J20_in_box`
+-->
 # Hunt: qedanalytic rungs A0 (box under rational maps), A1 (exp enclosure), A2 (π enclosure), A3 (Φ and truncation), A4 (moment tails), A5 (finite moment parts), A6 (export)
 
 Layer `qedanalytic` of `qedinterval → qedpoly → qedroots → qedanalytic → qedjensen`
@@ -42,7 +47,7 @@ Provenance: Rocq 9.2, Flocq 4.2.2 (opam switch `nts-flocq`), base commit
 | A6 | decay on [1,∞): \|t^{2k}Φ(t)\| ≤ K_k·e^{−λ_k(t−1)}, λ_k = 4πe⁴ − 9 − 2k > 0 for k ≤ 100 (e⁴ ≥ 33 from the series) | QED | `docs/h1-vacuity/QedAnalyticExport.v : fk_decay`, `lam1_pos`, `seg_bound` |
 | A6 | the moments exist: J_n = ∫₀^{n+1} as an explicit value (`lipF` of A5a's Lipschitz bound) is Cauchy, `mom k` is its `R_complete` limit, `RIntInf (t^{2k}Φ) 0 (mom k)`, and \|∫₀^T − mom k\| ≤ (K_k/λ_k)e^{−λ_k(T−1)}. Discharges A4's existence hypothesis | QED | `mom_RIntInf`, `mom_near` |
 | A6 | moment boxes: A5b finite box widened by a rational tailQ k ≥ K_k/λ_k (≈ 3·10⁻⁷³ at k = 0) | QED | `mom_encl_box`, `mboxes_sound` |
-| A6 | export: A0's `imap` with rational weights w(d,n,j) = C(d,j)(n+j)!/(2(n+j))! gives `in_box` for Jcoef d n j = w(d,n,j)·mom(n+j), for n + d ≤ 100 | QED | `jensen_in_box` |
+| A6 | export: A0's `imap` with rational weights w(d,n,j) = C(d,j)(n+j)!/(2(n+j))! gives `in_box` for JcoefH0 d n j = w(d,n,j)·mom(n+j), for n + d ≤ 100. These are the Jensen coefficients of H₀ = Ξ(x/2)/8, not of Ξ: Ξ's are 8·4^{n+j} times larger. Hyperbolicity is unchanged by that factor | QED | `jensen_in_box` |
 | A6 | instance J^{2,0} (64 cells per moment): certified, well-formed box c₀ ∈ [0.0374, 0.0900], c₁ ∈ [2.95·10⁻⁴, 1.25·10⁻³], c₂ ∈ [7.1·10⁻⁷, 3.6·10⁻⁶]; true values 0.0621, 7.18·10⁻⁴, 1.93·10⁻⁶. The box admits a negative discriminant (true c₁² − 4c₀c₂ ≈ 3.6·10⁻⁸, a 7% margin), so `box_cert` cannot accept it: the pipeline is complete, the width is not | QED (pipeline) / warn (width) | `J20_in_box` |
 | A6 | cost note 5: `simpl in E` on `mboxes` tried to reduce `moment_encl` on symbolic arguments and did not finish in 2 min; `cbn [mboxes]` is instant | finding (ok) | `mboxes_sound` |
 | A6 | cost note 6: an instance stated through a wrapper constant (`J20 := …`, `J20_ok := match J20 …`) passed every tactic but its `Qed` did not finish in 25 min: `destruct J20 eqn:E` / `unfold J20_ok in H` leave conversions the kernel settles by evaluating `mboxes` lazily, outside the VM. Stating it on the explicit term through generic `okf` / `imapf` lemmas (case analysis on a variable) makes the file 85 s | finding (ok) | `okf_some`, `imapf_some` |
