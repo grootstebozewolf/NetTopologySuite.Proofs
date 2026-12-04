@@ -36,7 +36,7 @@ SHELL := /bin/bash
 ROCQ := $(shell command -v rocq 2>/dev/null || command -v coqc 2>/dev/null || echo "")
 
 # Phony targets only — this file never produces real build artefacts.
-.PHONY: help status host full check claim-elab doc-kinds ledger-assumptions ci-guards ci-pr ci-full theories-changed oracle oracle-ffi clean-env env-info hunt-probes cad-dxf
+.PHONY: help status host full check claim-elab doc-kinds ledger-assumptions ci-guards ci-pr ci-full theories-changed oracle oracle-ffi clean-env env-info hunt-probes host-probes cad-dxf
 
 # Base ref for `make theories-changed` (override: make theories-changed BASE=main).
 BASE ?= origin/main
@@ -271,6 +271,13 @@ ci-full: ci-guards full oracle oracle-ffi
 # (no dependency edge; `make -j ci-full` would race).
 hunt-probes:
 	bash scripts/hunt_probe_smoke.sh
+
+# host-probes — host-lane (Stdlib-only) hunt probes in docs/h1-vacuity/
+# (the qedanalytic chain).  Self-contained: builds the theories/ closure
+# they import, compiles them in order under `-Q docs/h1-vacuity QedProbe`
+# and gates Print Assumptions.  CI's `host-probes` job runs it.
+host-probes:
+	bash scripts/host_probe_smoke.sh
 
 # theories-changed — incremental local rebuild: only the theories/ files
 # changed vs BASE (default origin/main) plus their transitive reverse-
