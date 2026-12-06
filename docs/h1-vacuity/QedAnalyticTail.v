@@ -31,6 +31,7 @@
 
    Probe lane (docs/h1-vacuity/); not in _CoqProject.full.
    Compile (after ExpSeriesClean, LogRpowClean, TaggedIntegral):
+     rocq c -Q theories NTS.Proofs -Q docs/h1-vacuity QedProbe docs/h1-vacuity/QedAnalyticQ.v
      rocq c -Q theories NTS.Proofs -Q docs/h1-vacuity QedProbe docs/h1-vacuity/QedAnalyticExp.v
      rocq c -Q theories NTS.Proofs -Q docs/h1-vacuity QedProbe docs/h1-vacuity/QedAnalyticPi.v
      rocq c -Q theories NTS.Proofs -Q docs/h1-vacuity QedProbe docs/h1-vacuity/QedAnalyticTail.v
