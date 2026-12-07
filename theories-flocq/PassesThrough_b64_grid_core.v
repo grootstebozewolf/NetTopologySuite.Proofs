@@ -370,3 +370,27 @@ Proof.
     + lra.
 Qed.
 
+
+(* -------------------------------------------------------------------------- *)
+(* Audit footprint.  Moved here from PassesThrough_b64_grid_separation.v,    *)
+(* which used to print this module's leaves: with no footer of its own,      *)
+(* this file's docs/audit-exceptions.txt line exempted nothing and the       *)
+(* per-file audit never saw it (the grid_gap_kernel miss, again).            *)
+(* -------------------------------------------------------------------------- *)
+
+Print Assumptions b64_snap_on_grid.
+Print Assumptions b64_passes_through_collapses_on_grid.
+Print Assumptions b64_passes_through_compute_collapses_on_grid.
+Print Assumptions b64_passes_through_grid_exact_iff_touch.
+Print Assumptions coord_int_safe_snap_id.
+Print Assumptions bpoint_int_safe_on_grid.
+Print Assumptions b64_passes_through_grid_exact_iff_touch_int.
+Print Assumptions b64_eqb_true_iff_B2R.
+Print Assumptions b64_le_eq_Rle_bool.
+Print Assumptions slab_guard_bridge.
+Print Assumptions generic_format_half_prec.
+Print Assumptions b64_minus_half_exact.
+Print Assumptions is_finite_b64_max.
+Print Assumptions is_finite_b64_min.
+Print Assumptions b64_max_B2R.
+Print Assumptions b64_min_B2R.
