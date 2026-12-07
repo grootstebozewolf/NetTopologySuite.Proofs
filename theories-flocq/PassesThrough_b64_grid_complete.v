@@ -302,3 +302,22 @@ Proof.
   exact Hc.
 Qed.
 
+
+(* -------------------------------------------------------------------------- *)
+(* Audit footprint.  Moved here from PassesThrough_b64_grid_separation.v,    *)
+(* which used to print this module's leaves: with no footer of its own,      *)
+(* this file's docs/audit-exceptions.txt line exempted nothing and the       *)
+(* per-file audit never saw it (the grid_gap_kernel miss, again).            *)
+(* -------------------------------------------------------------------------- *)
+
+Print Assumptions slab_closed_grid_eq.
+Print Assumptions b64_liang_barsky_touches_complete_on_grid.
+Print Assumptions b64_passes_through_complete_on_grid.
+Print Assumptions b64_liang_barsky_grid_exact_cond.
+Print Assumptions b64_passes_through_grid_exact_cond.
+Print Assumptions b64_passes_through_sound_on_grid_cond.
+Print Assumptions round_diff_le_of_round_le.
+Print Assumptions round_reflects_le_of_sep.
+Print Assumptions clip_separated_reflects.
+Print Assumptions b64_passes_through_grid_exact_sep.
+Print Assumptions b64_passes_through_sound_on_grid_sep.

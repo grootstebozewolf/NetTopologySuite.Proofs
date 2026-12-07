@@ -536,3 +536,29 @@ Proof.
   apply round_clip_min1.
 Qed.
 
+
+(* -------------------------------------------------------------------------- *)
+(* Audit footprint.  Moved here from PassesThrough_b64_grid_separation.v,    *)
+(* which used to print this module's leaves: with no footer of its own,      *)
+(* this file's docs/audit-exceptions.txt line exempted nothing and the       *)
+(* per-file audit never saw it (the grid_gap_kernel miss, again).            *)
+(* -------------------------------------------------------------------------- *)
+
+Print Assumptions b64_div_round_half_over_int.
+Print Assumptions grid_numerator_facts.
+Print Assumptions b64_lb_tlo_eq_rounded_quotients_grid.
+Print Assumptions b64_lb_thi_eq_rounded_quotients_grid.
+Print Assumptions B2R_b64_zero.
+Print Assumptions is_finite_b64_zero.
+Print Assumptions b64_round_1.
+Print Assumptions round_Rmin.
+Print Assumptions round_Rmax.
+Print Assumptions round_clip_max0.
+Print Assumptions round_clip_min1.
+Print Assumptions b64_div_edge_grid_finite.
+Print Assumptions b64_lb_tlo_finite_grid.
+Print Assumptions b64_lb_thi_finite_grid.
+Print Assumptions b64_lb_tlo_eq_round_exact_grid.
+Print Assumptions b64_lb_thi_eq_round_exact_grid.
+Print Assumptions b64_tmin_eq_round_exact_grid.
+Print Assumptions b64_tmax_eq_round_exact_grid.

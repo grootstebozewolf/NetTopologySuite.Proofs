@@ -28,7 +28,8 @@
 #
 # Exit codes:
 #   0  -- no violations.
-#   1  -- one or more non-exempted PA blocks contain disallowed axioms.
+#   1  -- one or more non-exempted PA blocks contain disallowed axioms,
+#         or an exempted file compiles without printing any PA block.
 #   2  -- usage / file-access error.
 # =============================================================================
 
@@ -87,6 +88,15 @@ block_axioms=""
 violations_total=0
 violations_files=""
 
+# Files seen compiled, and files that printed at least one PA block.  An
+# exempted file that compiles but prints none exempts nothing: its own
+# theorems reach the audit from nowhere (the grid_core/bounds/complete
+# split left their footers in grid_separation).  That is a FAIL below.
+compiled_files="$TMPDIR_AUDIT/compiled"
+pa_files="$TMPDIR_AUDIT/pa"
+: > "$compiled_files"
+: > "$pa_files"
+
 flush_block() {
   if [ -z "$block_axioms" ]; then
     block_axioms=""
@@ -135,15 +145,18 @@ while IFS= read -r line; do
     "ROCQ compile "*)
       flush_block
       current_file="${line#ROCQ compile }"
+      echo "$current_file" >> "$compiled_files"
       continue
       ;;
     "Axioms:")
       flush_block
+      echo "$current_file" >> "$pa_files"
       in_block=1
       continue
       ;;
     "Closed under the global context")
       flush_block
+      echo "$current_file" >> "$pa_files"
       continue
       ;;
   esac
@@ -174,6 +187,17 @@ $ax"
 done < "$BUILD_LOG"
 
 flush_block
+
+# An exemption must cover at least one Print Assumptions block.
+while IFS= read -r ef; do
+  grep -qFx -- "$ef" "$compiled_files" || continue
+  grep -qFx -- "$ef" "$pa_files" && continue
+  echo "[axioms-audit] VIOLATION in $ef"
+  echo "    exempted in docs/audit-exceptions.txt but prints no Print Assumptions"
+  echo "    block: add a footer for its own theorems, or drop the exemption"
+  violations_total=$((violations_total + 1))
+  violations_files="$violations_files $ef"
+done < "$EXEMPT_FILE"
 
 if [ "$violations_total" -gt 0 ]; then
   echo ""

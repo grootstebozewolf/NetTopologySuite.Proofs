@@ -9,6 +9,8 @@
 #   - A file leaves this list only when every PA block is within
 #     `docs/axiom-allowlist.txt` (verified, not hoped).
 #   - Adding a file requires a comment above it (Category C reason + plan).
+#   - A listed file must print at least one PA block of its own;
+#     audit_axioms.sh fails on an exemption that covers nothing.
 #   - Every block of files (lines between blank lines) carries its own
 #     `# class: <name>` line; a tag does not reach past a blank line.  The
 #     Observatory's exception budget reads these tags;
