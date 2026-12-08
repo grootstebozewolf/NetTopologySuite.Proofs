@@ -306,7 +306,7 @@ Proof.
   subst p.
   pose proof (touch_y_overlap_nonempty _ _ _ _ _ _ _ _ Htouch) as Hov.
   unfold touch_vertical_bb_point. simpl.
-  destruct Htouch as (Hax & Hay & Hbx & Hby & Heq & H6 & H7).
+  destruct Htouch as (_ & _ & _ & _ & Heq & H6 & H7).
   unfold Rmax, Rmin in *.
   destruct (Rle_dec ay0 by0); destruct (Rle_dec ay1 by1); lra.
 Qed.
@@ -330,7 +330,7 @@ Proof.
   cbv zeta in Hcross, Hya, Hyb.
   remember (touch_vertical_bb_point ax0 ay0 ax1 ay1 bx0 by0 bx1 by1) as p eqn:Hp.
   assert (Hpx : px p = ax1) by (rewrite Hp; reflexivity).
-  destruct Htouch as (Hax & Hay & Hbx & Hby & Heq & _ & _).
+  destruct Htouch as (_ & _ & _ & _ & Heq & _ & _).
   unfold RelateCurveMatrix.cell_ok.
   split; [ simpl; auto | split ].
   - intros _. exists p. split.
