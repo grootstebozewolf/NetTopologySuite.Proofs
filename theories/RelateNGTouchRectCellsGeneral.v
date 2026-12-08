@@ -11,7 +11,7 @@
    Forall-quantified IB/BI/IE/EI/BE/EB cells of a vertical or horizontal
    shared-edge rectangle touch.  II and EE stay the cell_ok facts in
    RelateNGRect (touch_rect_pair_ii_cell, touch_rect_pair_ee_cell).  BB's
-   geometric cell_ok is the separate vertical-touch target (#848); this
+   vertical-touch cell_ok is RelateNGRect.touch_rect_pair_bb_cell (#848); this
    module does not remint rect_pair_fill / aa_matrix_touch_vertical.
 
    Spec-tier IB and BI are both empty against rect_interior (the open

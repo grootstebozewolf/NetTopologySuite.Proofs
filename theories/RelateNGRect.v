@@ -14,7 +14,8 @@
    (`rect_overlap_fill_dim_ok`, `rect_overlap_fill_is_overlaps`); the EE
    and II cells for vertical touch (`touch_rect_pair_ee_cell`,
    `touch_rect_pair_ii_cell`); the shared-boundary BB point constructor
-   (`touch_vertical_bb_point` + its between/cross facts); and concrete
+   (`touch_vertical_bb_point` + its between/cross facts) and the BB cell
+   it witnesses (`touch_rect_pair_bb_cell`, #848); and concrete
    examples exercising the real regime decision.
 
    No `Admitted`, no `Axiom`, no `Parameter`.
@@ -180,6 +181,8 @@ Proof.
       intros _. discriminate.
 Qed.
 
+(* Pins the constant fill only (BB = Some 1).  The geometric BB cell_ok is
+   `touch_rect_pair_bb_cell` below. *)
 Lemma touch_rect_pair_bb_cell_shape :
   rect_pair_fill RPR_TouchVert =
   {| im_ii := None; im_ib := None; im_ie := None;
@@ -220,27 +223,16 @@ Proof.
   intros. apply rects_relate_touch_satisfies_touches.
 Qed.
 
-(* This rung demonstrates wiring a regime (touch) to specific cell_ok facts
-   using the general exterior lemma. The full 9-cell geom_de9im_pointset for
-   touch (including explicit shared boundary point for BB and emptiness for II)
-   follows the same pattern as previous rect lemmas and is the immediate next
-   mini-rung target (point construction is routine Lra + between).
-
-   Combined with the overlap dim_ok from the previous rung, we now have
-   pipeline-visible connections from S6/S7 fills to the pointset DE9IM spec.
-*)
+(* Regime (touch) wired to cell_ok facts via the general exterior lemma.
+   II and BB cell_ok follow below; full 9-cell geom_de9im_pointset is not
+   assembled here (the constant fill's F cells under-report IE/EI/BE/EB). *)
 
 Print Assumptions touch_rect_pair_ee_cell.
 Print Assumptions touch_rect_pair_bb_cell_shape.
 
 (* ========================================================================== *)
-(* Rect touch regime: provable cells (II + EE) + helpers. Full 9-cell         *)
-(* geom_de9im_pointset assembly deferred (matrix F cells vs. geom nonempty    *)
-(* on shared edge + E* cells). II cell (interior separation) landed.                *)
+(* Rect touch regime: II and BB cells + the BB point helpers.                 *)
 (* ========================================================================== *)
-
-(* (Point construction helpers for BB and separation for II belong to the
-   mechanical completion of this rung. See plan for the target lemma shape.) *)
 
 (* ==========================================================================
    Shared boundary point constructor for vertical touch BB=1 cell.
@@ -301,6 +293,65 @@ Proof.
     unfold Rmax, Rmin.
     destruct (Rle_dec ay0 by0); destruct (Rle_dec ay1 by1); lra.
 Qed.
+
+(* B-side sibling of `touch_vertical_bb_y_between_a`: the same point lies
+   in B's y-range, so it sits on B's left edge as well as A's right edge. *)
+Lemma touch_vertical_bb_y_between_b :
+  forall ax0 ay0 ax1 ay1 bx0 by0 bx1 by1,
+    rects_touch_vertical_edge ax0 ay0 ax1 ay1 bx0 by0 bx1 by1 ->
+    let p := touch_vertical_bb_point ax0 ay0 ax1 ay1 bx0 by0 bx1 by1 in
+    by0 <= py p <= by1.
+Proof.
+  intros ax0 ay0 ax1 ay1 bx0 by0 bx1 by1 Htouch p.
+  subst p.
+  pose proof (touch_y_overlap_nonempty _ _ _ _ _ _ _ _ Htouch) as Hov.
+  unfold touch_vertical_bb_point. simpl.
+  destruct Htouch as (Hax & Hay & Hbx & Hby & Heq & H6 & H7).
+  unfold Rmax, Rmin in *.
+  destruct (Rle_dec ay0 by0); destruct (Rle_dec ay1 by1); lra.
+Qed.
+
+(* Issue #848: BB cell for vertical rect touch.  The midpoint of the
+   y-overlap on x = ax1 is on A's right edge and on B's left edge, so the
+   boundaries meet and `Some 1` is nonempty.  The dimension number itself
+   is not pinned by `cell_ok`. *)
+Lemma touch_rect_pair_bb_cell :
+  forall ax0 ay0 ax1 ay1 bx0 by0 bx1 by1,
+    rects_touch_vertical_edge ax0 ay0 ax1 ay1 bx0 by0 bx1 by1 ->
+    RelateCurveMatrix.cell_ok (Some 1%nat)
+      RelateCurveMatrix.SBnd RelateCurveMatrix.SBnd
+      (rect_geometry ax0 ay0 ax1 ay1)
+      (rect_geometry bx0 by0 bx1 by1).
+Proof.
+  intros ax0 ay0 ax1 ay1 bx0 by0 bx1 by1 Htouch.
+  pose proof (touch_vertical_bb_cross_zero _ _ _ _ _ _ _ _ Htouch) as Hcross.
+  pose proof (touch_vertical_bb_y_between_a _ _ _ _ _ _ _ _ Htouch) as [_ Hya].
+  pose proof (touch_vertical_bb_y_between_b _ _ _ _ _ _ _ _ Htouch) as Hyb.
+  cbv zeta in Hcross, Hya, Hyb.
+  remember (touch_vertical_bb_point ax0 ay0 ax1 ay1 bx0 by0 bx1 by1) as p eqn:Hp.
+  assert (Hpx : px p = ax1) by (rewrite Hp; reflexivity).
+  destruct Htouch as (Hax & Hay & Hbx & Hby & Heq & _ & _).
+  unfold RelateCurveMatrix.cell_ok.
+  split; [ simpl; auto | split ].
+  - intros _. exists p. split.
+    + exists (rect_polygon ax0 ay0 ax1 ay1). split; [ left; reflexivity | ].
+      exists (mkPoint ax1 ay0, mkPoint ax1 ay1). split.
+      * cbn. right; left; reflexivity.
+      * apply between_of_on_line_and_coord_range; simpl.
+        -- exact Hcross.
+        -- unfold Rmin, Rmax. destruct (Rle_dec ax1 ax1); lra.
+        -- unfold Rmin, Rmax. destruct (Rle_dec ay0 ay1); lra.
+    + exists (rect_polygon bx0 by0 bx1 by1). split; [ left; reflexivity | ].
+      exists (mkPoint bx0 by1, mkPoint bx0 by0). split.
+      * cbn. right; right; right; left; reflexivity.
+      * apply between_of_on_line_and_coord_range; simpl.
+        -- unfold cross. simpl. rewrite Hpx, Heq. ring.
+        -- unfold Rmin, Rmax. destruct (Rle_dec bx0 bx0); lra.
+        -- unfold Rmin, Rmax. destruct (Rle_dec by1 by0); lra.
+  - intros _. discriminate.
+Qed.
+
+Print Assumptions touch_rect_pair_bb_cell.
 
 Lemma touch_rect_pair_ii_cell :
   forall ax0 ay0 ax1 ay1 bx0 by0 bx1 by1,
