@@ -438,7 +438,7 @@ Proof.
 Qed.
 
 Lemma neg_cross_prefix : forall (bad : Point -> R) D E F V W,
-  0 < cross D E F -> V <> W -> bad V < 0 ->
+  V <> W -> bad V < 0 ->
   (forall X, bad X < 0 -> ~ in_tri D E F X) ->
   (forall r, bad (convex_combination V W r) =
      (1 - r) * bad V + r * bad W) ->
@@ -446,7 +446,7 @@ Lemma neg_cross_prefix : forall (bad : Point -> R) D E F V W,
     (forall X, on_seg P Q X -> on_seg V W X) /\
     (forall X, on_seg P Q X -> ~ in_tri D E F X).
 Proof.
-  intros bad D E F V W Harea HVW Hneg Hout Hlin.
+  intros bad D E F V W HVW Hneg Hout Hlin.
   destruct (neg_prefix (bad V) (bad W) Hneg) as [t [Ht Hall]].
   set (Q := convex_combination V W t).
   exists V, Q. split; [| split].
@@ -474,13 +474,13 @@ Lemma edge_out_prefix : forall D E F V W,
 Proof.
   intros D E F V W Harea HVW Hout.
   destruct (not_in_cross D E F V Harea Hout) as [Hc|[Hc|Hc]].
-  - apply (neg_cross_prefix (fun X => cross D E X) D E F V W Harea HVW Hc).
+  - apply (neg_cross_prefix (fun X => cross D E X) D E F V W HVW Hc).
     + intros X HX. apply (out_of_cross D E F X Harea). left. exact HX.
     + intros r. apply (cross_combo D E V W r).
-  - apply (neg_cross_prefix (fun X => cross E F X) D E F V W Harea HVW Hc).
+  - apply (neg_cross_prefix (fun X => cross E F X) D E F V W HVW Hc).
     + intros X HX. apply (out_of_cross D E F X Harea). right. left. exact HX.
     + intros r. apply (cross_combo E F V W r).
-  - apply (neg_cross_prefix (fun X => cross F D X) D E F V W Harea HVW Hc).
+  - apply (neg_cross_prefix (fun X => cross F D X) D E F V W HVW Hc).
     + intros X HX. apply (out_of_cross D E F X Harea). right. right. exact HX.
     + intros r. apply (cross_combo F D V W r).
 Qed.
