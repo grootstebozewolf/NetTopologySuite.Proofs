@@ -141,8 +141,13 @@
         line 2..5:    A, B, C, P (four BPoints, one per line)
         output:       single line "<sign> <det_hex>".
                       sign is one of: POS / NEG / ZERO / NAN.
-        Coq mirror:   `inCircle_R` (ArcOrient.v:88), HAND-ROLLED native
-                      arithmetic (Phase 4 R-side; no b64 bridge yet).
+        Coq mirror:   `inCircle_R` (ArcOrient.v:88), via the extracted
+                      `b64_inCircle` (InCircle_b64_compute.v).  Naive binary64
+                      determinant: its sign is proved to match `inCircle_R`
+                      only for integer coordinates with |coord| <= 2^11
+                      (`b64_inCircle_B2R_sign_sound_small_int`).  Outside
+                      that window the printed sign is UNPROVEN; use
+                      INCIRCLE_EXACT (below) for Delaunay ground truth.
                       POS iff (A,B,C) is CCW AND P strictly inside the
                       circumscribed circle.  CW flips the sign.
 
@@ -987,9 +992,12 @@ let run_edge_in_result () =
    Sign convention: positive iff (A, B, C) is CCW AND P is strictly inside
    the circumscribed circle.  For CW (A, B, C) the sign flips.
 
-   Soundness of the b64 sign to inCircle_R's sign (clean integer-regime
-   exactness, |coord| <= 2^12, since the determinant has no division) is
-   deferred -- docs/oracle-handroll-migration.md item 2. *)
+   Soundness of the b64 sign to inCircle_R's sign is proved only in the
+   integer regime |coord| <= 2^11 (InCircle_b64_exact.v:
+   `b64_inCircle_exact_for_small_int`, `b64_inCircle_B2R_sign_sound_small_int`;
+   docs/oracle-handroll-migration.md item 2, DONE).  Outside that window this
+   mode's sign is not certified; INCIRCLE_EXACT is (`b64_inCircle_exact_sound`,
+   all finite binary64). *)
 
 let incircle_sign_string (v : float) : string =
   if v <> v then "NAN"
