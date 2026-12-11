@@ -753,11 +753,8 @@ Qed.
 Lemma asx_bool_iff : forall (b : bool) (P : Prop), (b = true <-> P) ->
   (b = false <-> ~ P).
 Proof.
-  intros [] P H; split; intro K.
-  - discriminate.
-  - exfalso. apply K, H. reflexivity.
-  - intro HP. apply H in HP. discriminate.
-  - reflexivity.
+  intros b P H. rewrite <- Bool.not_true_iff_false.
+  apply not_iff_compat. exact H.
 Qed.
 
 (* WITNESS {"claimId":"s0-t4-sector-exact","topic":"curves","lemma":"asxq_sector_correct","title":"The extractable exact-rational sector decision asxq_sector is the R predicate asx_sector on Q2R values (no atan2, no rounding)","file":"theories/ArcSectorExact.v","witness":"asxq_sector_correct","board":"ADR-0006"} *)
