@@ -58,7 +58,7 @@ relevant `*-retro.md`. Joost the BDFL has final say on archive decisions.
 
 ## Key Files for Agents (quick reference)
 - Invariants & registries: the four .txt files in docs/.
-- Hunt tickets: `docs/attacks/`. Qed-claiming probes: `docs/h1-vacuity/` (compiled by the flocq job via `scripts/hunt_probe_smoke.sh`; not product modules in `_CoqProject.full`).
+- Hunt tickets: `docs/attacks/`. Qed-claiming probes: `docs/h1-vacuity/` (compiled by the flocq job via `scripts/hunt_probe_smoke.sh`, or by the `host-probes` job via `scripts/host_probe_smoke.sh` for the host-lane `QedProbe` chain; not product modules in `_CoqProject.full`).
 - Session examples: the `*-retro.md` files.
 - Proof structures: `hobby-theorem-proof-structure.md`, `shewchuk-theorem-13-proof-structure.md`, seam maps.
 - Soundness strategy: `soundness-strategy.md`, `stage-d-*.md` cluster.

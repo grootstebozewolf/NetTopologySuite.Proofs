@@ -250,6 +250,80 @@ jobs:
             .vo-manifest-theories
           key: theories-vo-${{ runner.os }}-${{ steps.rocqv.outputs.ver }}-${{ github.run_id }}
 
+  host-probes:
+    # Host-lane (Stdlib-only) Qed-claiming hunt probes in docs/h1-vacuity/
+    # that are off _CoqProject / _CoqProject.full. `rocq` builds only
+    # `_CoqProject`, and `rocq-flocq` smoke-compiles only the Flocq-lane
+    # probes (scripts/hunt_probe_smoke.sh), so without this job a green
+    # build said nothing about them. scripts/host_probe_smoke.sh builds the
+    # theories/ closure the probes import (some of it is only in
+    # `_CoqProject.full`), compiles the probes in dependency order under
+    # `-Q docs/h1-vacuity QedProbe`, and fails on any Print Assumptions
+    # axiom outside the Stdlib-Reals pair + functional_extensionality_dep,
+    # and on Admitted / Axiom in a probe's source.
+    #
+    # Same pinned toolchain image as `rocq`. No .vo cache: the closure is
+    # ~30 s and the probes ~2 min (QedAnalyticExport.v alone ~1 min of
+    # vm_compute), and a cold build keeps the verdict free of cache trust.
+    # Runs in parallel with the corpus builds, gated on the guardrails.
+    name: Host-lane hunt probes (docs/h1-vacuity)
+    needs: guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Compute toolchain tag (content-addressed by Dockerfile)
+        id: toolchain
+        # Same tag as the `rocq` / `rocq-flocq` jobs; GHCR names are lowercase.
+        run: |
+          echo "tag=df-$(sha256sum Dockerfile | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "TOOLCHAIN_IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nts-proofs-toolchain" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        continue-on-error: true
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull toolchain image from GHCR
+        id: pull
+        run: |
+          if docker pull "$TOOLCHAIN_IMAGE:${{ steps.toolchain.outputs.tag }}"; then
+            docker tag "$TOOLCHAIN_IMAGE:${{ steps.toolchain.outputs.tag }}" nts-proofs-toolchain:ci
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.pull.outputs.hit != 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build toolchain image (GHCR miss)
+        # Local only; publishing stays on `rocq-flocq`, on main.
+        if: steps.pull.outputs.hit != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: toolchain
+          load: true
+          tags: nts-proofs-toolchain:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Compile host-lane probes + assumption gate
+        run: |
+          chmod -R a+rwX .
+          docker run --rm -v "$PWD:/workspace" -w /workspace \
+            nts-proofs-toolchain:ci \
+            bash -lc 'bash scripts/host_probe_smoke.sh'
+
   rocq-flocq:
     # Container-based build of the Flocq-dependent corpus
     # (`theories-flocq/`).  The host-runner `rocq` job above only builds
