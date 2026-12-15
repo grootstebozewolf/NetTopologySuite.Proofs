@@ -121,18 +121,6 @@ Definition tag_of_signed_wkb (n : nat) : option SqlMmSignedTag :=
   | _ => None
   end.
 
-Lemma leb_true_le :
-  forall n m, Nat.leb n m = true -> (n <= m)%nat.
-Proof.
-  intros n m H. exact (proj1 (Nat.leb_le n m) H).
-Qed.
-
-Lemma le_leb_true :
-  forall n m, (n <= m)%nat -> Nat.leb n m = true.
-Proof.
-  intros n m H. exact (proj2 (Nat.leb_le n m) H).
-Qed.
-
 Lemma le_12_excl_13 :
   forall n, (n <= 12)%nat -> (13 <= n)%nat -> False.
 Proof.
@@ -142,7 +130,7 @@ Qed.
 
 Lemma le_13_18 : (13 <= 18)%nat.
 Proof.
-  apply leb_true_le. reflexivity.
+  apply Nat.leb_le. reflexivity.
 Qed.
 
 Lemma signed_code_not_hold :
@@ -157,7 +145,7 @@ Lemma tag_of_signed_wkb_none_ge_13 :
   forall n, (13 <= n)%nat -> tag_of_signed_wkb n = None.
 Proof.
   intros n Hn.
-  pose proof (le_leb_true 13 n Hn) as Hleb.
+  pose proof (proj2 (Nat.leb_le 13 n) Hn) as Hleb.
   unfold tag_of_signed_wkb.
   do 13 (destruct n as [|n]; [discriminate Hleb|]).
   reflexivity.
@@ -177,7 +165,7 @@ Lemma kappa_signed_when_defined :
 Proof.
   intros t n H.
   destruct t; inversion H; unfold sqlmm_signed_code; split;
-    apply leb_true_le; reflexivity.
+    apply Nat.leb_le; reflexivity.
 Qed.
 
 Lemma kappa_circle_none : sqlmm_kappa TagCircle = None.
@@ -1010,8 +998,6 @@ Print Assumptions sqlmm_tau_eq_pi_fullspan_cs_missing.
 Print Assumptions tau_mu_compound_not_singleton.
 Print Assumptions ticket_sqlmm_tau_mu_qed_or_qex.
 Print Assumptions ticket_sqlmm_factory_emit_qed_or_qex.
-Print Assumptions leb_true_le.
-Print Assumptions le_leb_true.
 Print Assumptions le_12_excl_13.
 Print Assumptions le_13_18.
 Print Assumptions tag_of_signed_wkb_none_ge_13.
