@@ -97,15 +97,15 @@ Proof.
   - lra.
 Qed.
 
-Theorem ramified_weights_zero : forall a (w : nat -> R) (d N : nat) (is : list nat),
+Theorem ramified_weights_zero : forall a (w : nat -> R) (d N : nat) (ids : list nat),
   (1 <= d)%nat -> (N < d)%nat ->
-  (forall i, In i is -> (1 <= i)%nat) ->
-  (forall i, In i is -> 0 < w i) ->
-  (forall i, In i is -> a / w i <= INR N) ->
-  rsum (map (fun i => Rmax (a / INR (d ^ i) - w i) 0) is) = 0.
+  (forall i, In i ids -> (1 <= i)%nat) ->
+  (forall i, In i ids -> 0 < w i) ->
+  (forall i, In i ids -> a / w i <= INR N) ->
+  rsum (map (fun i => Rmax (a / INR (d ^ i) - w i) 0) ids) = 0.
 Proof.
-  intros a w d N is Hd HN Hi Hw Ha. induction is as [|i is IH]; simpl; [reflexivity|].
-  assert (Hin : In i (i :: is)) by (left; reflexivity).
+  intros a w d N ids Hd HN Hi Hw Ha. induction ids as [|i ids IH]; simpl; [reflexivity|].
+  assert (Hin : In i (i :: ids)) by (left; reflexivity).
   rewrite cutoff_uniform with (n := N).
   - rewrite IH.
     + ring.
