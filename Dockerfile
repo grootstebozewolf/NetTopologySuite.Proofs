@@ -20,26 +20,30 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         make git curl vim ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Flocq 4.2.3 from the release tarball of the unofficial
-# MerkatorBV/rocq-flocq.4.2.3 packaging (pure-Rocq, no coq-core dependency).
-# It is not in the opam repository (rocq-prover/opam#3968 was closed
-# unmerged), so the tarball is fetched directly and checked against its
-# published SHA-512 before building.  The tarball ships ./configure, so no
-# autoconf is needed.  ocamlfind is baked in for oracle/Makefile (the
-# RocqRefRunner link step), so workflows never re-install it at run time.
+# Install Flocq from the EXISTING opam package coq-flocq.4.2.2, via a small
+# in-repo overlay (toolchain/opam-overlay) that keeps the upstream package
+# name, version and source tarball (flocq-4.2.2.tar.gz, upstream checksum)
+# and changes only two things, as suggested by the opam maintainers on
+# rocq-prover/opam#3968 instead of publishing unofficial new releases:
+#   - depends: `rocq-core {>= 9.3 & < 9.4~}` + `rocq-stdlib` instead of the
+#     `coq` / `coq-core` alternatives, so no coq-core is pulled in;
+#   - build: `./configure COQC="rocq c" COQDEP="rocq dep"`, because upstream
+#     ./configure looks for `coqc`, which only the coq-core compatibility
+#     package installs.
+# No Flocq source patch is needed: upstream 4.2.2 builds unchanged on
+# Rocq 9.3.1.  The overlay is copied before WORKDIR and removed after the
+# install, so the image stays free of corpus sources.  ocamlfind is baked
+# in for oracle/Makefile (the RocqRefRunner link step), so workflows never
+# re-install it at run time.
 USER rocq
+COPY --chown=rocq:rocq toolchain/opam-overlay /tmp/opam-overlay
 RUN opam update -y \
-    && opam install --confirm-level=unsafe-yes ocamlfind
-RUN cd /tmp \
-    && curl -fsSL -o rocq-flocq-4.2.3.tar.gz \
-        https://github.com/MerkatorBV/rocq-flocq.4.2.3/releases/download/v4.2.3/rocq-flocq-4.2.3.tar.gz \
-    && echo "7498fda1b5688b048370e06b84f1b32c08668849d3bd53c43f80c0405c036cd76d862ebd5bee7cfa4270625affb93525166efae1be21cc8c66f342d4abbe34da  rocq-flocq-4.2.3.tar.gz" | sha512sum -c - \
-    && tar xzf rocq-flocq-4.2.3.tar.gz \
-    && cd rocq-flocq-4.2.3 \
-    && COQC="rocq c" COQDEP="rocq dep" ./configure \
-    && ./remake -j"$(nproc)" \
-    && ./remake install \
-    && cd /tmp && rm -rf rocq-flocq-4.2.3 rocq-flocq-4.2.3.tar.gz
+    && opam install --confirm-level=unsafe-yes ocamlfind \
+    && opam repository add nts-flocq-overlay /tmp/opam-overlay --rank 1 \
+    && opam install --confirm-level=unsafe-yes coq-flocq.4.2.2 \
+    && opam repository remove nts-flocq-overlay \
+    && rm -rf /tmp/opam-overlay \
+    && opam clean -a -c -s --logs
 
 WORKDIR /workspace
 

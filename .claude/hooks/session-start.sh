@@ -36,7 +36,7 @@ SWITCH="nts-flocq"
 ROCQ_VER="9.3.1"                    # shipping target (Dockerfile / CI)
 FALLBACK_ROCQ_VER="9.2.0"          # known-good pin while 9.3 stdlib lags in opam
 FALLBACK_STDLIB_VER="9.1.0"
-FLOCQ_TAG="rocq-flocq-4.2.3"
+FLOCQ_TAG="coq-flocq.4.2.2"
 
 log() { echo "[session-start] $*"; }
 
@@ -95,33 +95,43 @@ if ! rocq --version 2>/dev/null | grep -qE "$ROCQ_VER"; then
   eval "$(opam env --switch="$SWITCH")"
 fi
 
-# --- 4. Flocq (binary64 layer) from the rocq-flocq 4.2.3 release tarball -----
-# Same source and SHA-512 as the Dockerfile: the unofficial pure-Rocq
-# MerkatorBV/rocq-flocq.4.2.3 packaging (v4.2.3 release), which is not in the
-# opam repository.  The source build installs into Rocq's user-contrib (NOT
-# as an opam/ocamlfind package), so detect it there.  A Flocq already present
-# from an older pin is replaced.
-FLOCQ_URL="https://github.com/MerkatorBV/rocq-flocq.4.2.3/releases/download/v4.2.3/rocq-flocq-4.2.3.tar.gz"
-FLOCQ_SHA512="7498fda1b5688b048370e06b84f1b32c08668849d3bd53c43f80c0405c036cd76d862ebd5bee7cfa4270625affb93525166efae1be21cc8c66f342d4abbe34da"
+# --- 4. Flocq (binary64 layer): upstream coq-flocq.4.2.2 via in-repo overlay --
+# Same recipe as the Dockerfile: the in-repo overlay toolchain/opam-overlay
+# carries the EXISTING opam package coq-flocq.4.2.2 with its upstream source
+# tarball, with only the dependencies moved to rocq-core/rocq-stdlib and
+# ./configure told to use `rocq c`.  If opam cannot use the overlay (for
+# example coq-released or the Flocq download host is unreachable), fall back
+# to building the same upstream flocq-4.2.2 release from its gitlab tag, as
+# docs/development-environment.md describes.  Either way Flocq installs into
+# Rocq's user-contrib (NOT as an opam/ocamlfind package), so detect it there.
+# A Flocq already present from another pin (for example 4.2.3) is replaced.
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 flocq_installed_ok() {
   [ -d "$(rocq -where)/user-contrib/Flocq" ] || return 1
-  printf 'From Flocq Require Import Version.\nFrom Stdlib Require Import BinNat.\nGoal (Flocq_version =? 40203)%%N = true. reflexivity. Qed.\n' \
+  printf 'From Flocq Require Import Version.\nFrom Stdlib Require Import BinNat.\nGoal (Flocq_version =? 40202)%%N = true. reflexivity. Qed.\n' \
     | rocq top -quiet 2>&1 | { ! grep -q "Error"; }
 }
 if ! flocq_installed_ok; then
-  log "building Flocq $FLOCQ_TAG from the release tarball"
-  tmp="$(mktemp -d)"
-  (
-    cd "$tmp"
-    curl -fsSL -o rocq-flocq-4.2.3.tar.gz "$FLOCQ_URL"
-    echo "$FLOCQ_SHA512  rocq-flocq-4.2.3.tar.gz" | sha512sum -c -
-    tar xzf rocq-flocq-4.2.3.tar.gz
-    cd rocq-flocq-4.2.3
-    COQC="rocq c" COQDEP="rocq dep" ./configure
-    ./remake --jobs="$(nproc)"
-    ./remake install
-  )
-  rm -rf "$tmp"
+  log "installing Flocq $FLOCQ_TAG via the in-repo opam overlay"
+  if ! (
+    opam repository add nts-flocq-overlay "$REPO_ROOT/toolchain/opam-overlay" --rank 1 -y
+    trap 'opam repository remove nts-flocq-overlay -y >/dev/null 2>&1 || true' EXIT
+    opam install --confirm-level=unsafe-yes coq-flocq.4.2.2
+  ); then
+    log "opam overlay install failed; building upstream flocq-4.2.2 from gitlab source"
+    tmp="$(mktemp -d)"
+    git clone --depth 1 --branch flocq-4.2.2 \
+      https://gitlab.inria.fr/flocq/flocq.git "$tmp/flocq"
+    (
+      cd "$tmp/flocq"
+      autoconf
+      ./configure COQC="rocq c" COQDEP="rocq dep"
+      ./remake --jobs="$(nproc)"
+      ./remake install
+    )
+    rm -rf "$tmp"
+  fi
+  opam repository remove nts-flocq-overlay -y >/dev/null 2>&1 || true
 fi
 
 # --- 5. Persist the opam environment for the whole session ------------------

@@ -257,7 +257,7 @@ jobs:
     # `theories/` -- it grep-scans `theories-flocq/` for the corpus
     # invariant but does not compile those files.  This job closes that
     # gap using the project's pinned toolchain (Rocq 9.3.1 +
-    # Flocq 4.2.3 tarball, see Dockerfile) to build `_CoqProject.full`.
+    # Flocq 4.2.2 opam overlay, see Dockerfile) to build `_CoqProject.full`.
     #
     # SPEED ARCHITECTURE (June 2026):
     #
@@ -338,7 +338,7 @@ jobs:
       - name: Build toolchain image (GHCR miss)
         # Only when the Dockerfile changed (or the tag was never
         # published).  The buildx GHA layer cache still shortcuts the
-        # slow Flocq 4.2.3 build step (~5 min cold).
+        # slow Flocq 4.2.2 build step (~5 min cold).
         if: steps.pull.outputs.hit != 'true'
         uses: docker/build-push-action@v6
         with:
