@@ -24,6 +24,9 @@
 /Makefile.gen.conf
 /Makefile.gen.full
 /Makefile.gen.full.conf
+# scripts/host_probe_smoke.sh's own generated makefile
+/Makefile.hostprobes
+/.Makefile.hostprobes.d
 *.d
 
 # More coq_makefile output that slipped past the patterns above and got

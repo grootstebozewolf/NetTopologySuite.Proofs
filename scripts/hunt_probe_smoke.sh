@@ -42,8 +42,10 @@ for vo in theories-flocq/HobbyCounterexample_b64.vo theories-flocq/B64_CarryClea
   fi
 done
 
-# Flocq-lane hunt probes (host-lane VacuityCheck / WitnessCheck stay
-# `rocq c -Q theories NTS.Proofs` only; they do not need this script).
+# Flocq-lane hunt probes (plus some host-lane probes listed here
+# historically).  Host-lane probes that need `theories/` modules or import
+# each other (the `QedProbe` qedanalytic chain) are compiled by
+# scripts/host_probe_smoke.sh (CI job `host-probes`), not here.
 PROBES=(
   docs/h1-vacuity/HobbyHlemma43Check.v
   docs/h1-vacuity/CarryCleanPure.v
