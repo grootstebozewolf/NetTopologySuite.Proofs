@@ -160,6 +160,23 @@ Definition line_collection_all_no_share (segsA segsB : list Segment2) : Prop :=
   forall A B C D,
     In (A, B) segsA -> In (C, D) segsB -> ~ segments_share A B C D.
 
+(* Vacuity audit (#1075): a collection bnd×int contact is itself a shared
+   point of some cross-product pair, so it never coexists with
+   `line_collection_all_no_share`.  Every statement in this file and in
+   RelateNodingLineLineCapstone.v that assumes both is vacuous.  The
+   satisfiable form assumes no-share for the nominated pair only:
+   `line_collection_test10_de9im_pointset_nominated`, inhabited by
+   `line_collection_test10_nominated_witness` (§18). *)
+Lemma line_collection_bnd_int_contact_not_all_no_share :
+  forall segsA segsB,
+    line_collection_bnd_int_contact segsA segsB ->
+    ~ line_collection_all_no_share segsA segsB.
+Proof.
+  intros segsA segsB [A [B [C [D [HinA [HinB Hcontact]]]]]] Hnoshare.
+  apply (Hnoshare A B C D HinA HinB).
+  apply bnd_int_contact_implies_segments_share. exact Hcontact.
+Qed.
+
 Definition line_collection_cell_ok (segsA segsB : list Segment2)
     (d : DimValue) (sX sY : LineStratum) : Prop :=
   exists A B C D,
@@ -246,14 +263,12 @@ Theorem line_collection_no_share_ie_cell :
     In (A, B) segsA ->
     In (C, D) segsB ->
     A <> B ->
-    line_collection_all_no_share segsA segsB ->
+    ~ segments_share A B C D ->
     line_collection_cell_ok segsA segsB (ll_dim1) LSInt LSExt.
 Proof.
-  intros segsA segsB A B C D HinA HinB Hne Hnoshare.
+  intros segsA segsB A B C D HinA HinB Hne Hns.
   apply (line_collection_pair_cell_sub segsA segsB A B C D _ _ _ HinA HinB).
-  apply no_share_midpoint_ie_cell.
-  - exact Hne.
-  - apply Hnoshare; assumption.
+  apply no_share_midpoint_ie_cell; assumption.
 Qed.
 
 Theorem line_collection_no_share_ei_cell :
@@ -261,14 +276,12 @@ Theorem line_collection_no_share_ei_cell :
     In (A, B) segsA ->
     In (C, D) segsB ->
     C <> D ->
-    line_collection_all_no_share segsA segsB ->
+    ~ segments_share A B C D ->
     line_collection_cell_ok segsA segsB (ll_dim1) LSExt LSInt.
 Proof.
-  intros segsA segsB A B C D HinA HinB Hne Hnoshare.
+  intros segsA segsB A B C D HinA HinB Hne Hns.
   apply (line_collection_pair_cell_sub segsA segsB A B C D _ _ _ HinA HinB).
-  apply no_share_midpoint_ei_cell.
-  - exact Hne.
-  - apply Hnoshare; assumption.
+  apply no_share_midpoint_ei_cell; assumption.
 Qed.
 
 Theorem line_collection_ee_dim2_cell :
@@ -296,6 +309,7 @@ Theorem line_collection_test10_de9im_rows :
     line_collection_cell_ok segsA segsB (im_ee ll_matrix_paper_test10) LSExt LSExt.
 Proof.
   intros segsA segsB A B C D HinA HinB HneAB HneCD Hbndint Hnoshare.
+  pose proof (Hnoshare A B C D HinA HinB) as Hns.
   split.
   - apply line_collection_bnd_int_bi_cell_ok. exact Hbndint.
   - split.
@@ -688,14 +702,12 @@ Theorem line_collection_no_share_empty_meet_cells :
   forall segsA segsB A B C D,
     In (A, B) segsA ->
     In (C, D) segsB ->
-    line_collection_all_no_share segsA segsB ->
+    ~ segments_share A B C D ->
     line_collection_cell_ok segsA segsB None LSInt LSInt /\
     line_collection_cell_ok segsA segsB None LSInt LSBnd /\
     line_collection_cell_ok segsA segsB None LSBnd LSBnd.
 Proof.
-  intros segsA segsB A B C D HinA HinB Hnoshare.
-  assert (Hns : ~ segments_share A B C D).
-  { apply Hnoshare; assumption. }
+  intros segsA segsB A B C D HinA HinB Hns.
   split.
   - apply (line_collection_pair_cell_sub segsA segsB A B C D None LSInt LSInt HinA HinB).
     apply (line_cell_ok_none_when LSInt LSInt A B C D).
@@ -713,13 +725,11 @@ Theorem line_collection_be_eb_test10_cells :
   forall segsA segsB A B C D,
     In (A, B) segsA ->
     In (C, D) segsB ->
-    line_collection_all_no_share segsA segsB ->
+    ~ segments_share A B C D ->
     line_collection_cell_ok segsA segsB (im_be ll_matrix_paper_test10) LSBnd LSExt /\
     line_collection_cell_ok segsA segsB (im_eb ll_matrix_paper_test10) LSExt LSBnd.
 Proof.
-  intros segsA segsB A B C D HinA HinB Hnoshare.
-  assert (Hns : ~ segments_share A B C D).
-  { apply Hnoshare; assumption. }
+  intros segsA segsB A B C D HinA HinB Hns.
   destruct (separated_segments_endpoint_exterior_be_eb A B C D Hns)
     as [Hbe Heb].
   split.
@@ -731,6 +741,71 @@ Proof.
     unfold im_eb, ll_matrix_paper_test10 in Heb. simpl. exact Heb.
 Qed.
 
+Theorem line_collection_test10_de9im_pointset_nominated :
+  forall segsA segsB A B C D,
+    In (A, B) segsA ->
+    In (C, D) segsB ->
+    A <> B ->
+    C <> D ->
+    line_collection_bnd_int_contact segsA segsB ->
+    ~ segments_share A B C D ->
+    line_collection_de9im_pointset segsA segsB ll_matrix_paper_test10.
+Proof.
+  intros segsA segsB A B C D HinA HinB HneAB HneCD Hbndint Hns.
+  unfold line_collection_de9im_pointset.
+  destruct (line_collection_no_share_empty_meet_cells segsA segsB A B C D HinA HinB Hns)
+    as [Hii [Hib Hbb]].
+  destruct (line_collection_be_eb_test10_cells segsA segsB A B C D HinA HinB Hns)
+    as [Hbe Heb].
+  repeat split.
+  - unfold im_ii, ll_matrix_paper_test10. simpl. exact Hii.
+  - unfold im_ib, ll_matrix_paper_test10. simpl. exact Hib.
+  - apply (line_collection_no_share_ie_cell segsA segsB A B C D); assumption.
+  - apply line_collection_bnd_int_bi_cell_ok. exact Hbndint.
+  - unfold im_bb, ll_matrix_paper_test10. simpl. exact Hbb.
+  - exact Hbe.
+  - apply (line_collection_no_share_ei_cell segsA segsB A B C D); assumption.
+  - exact Heb.
+  - apply (line_collection_ee_dim2_cell segsA segsB A B C D); assumption.
+Qed.
+
+(* Non-vacuity witness for the nominated form: B is the x-axis segment
+   (0,0)-(2,0); A carries a far nominated segment (5,5)-(6,5) (no shared
+   point with B) and a spur (1,0)-(1,1) whose endpoint (1,0) is interior to
+   B (the bnd×int contact).  The same lists refute
+   `line_collection_all_no_share` (see
+   `line_collection_bnd_int_contact_not_all_no_share`). *)
+Lemma line_collection_test10_nominated_witness :
+  exists (segsA segsB : list Segment2) (A B C D : Point),
+    In (A, B) segsA /\
+    In (C, D) segsB /\
+    A <> B /\
+    C <> D /\
+    line_collection_bnd_int_contact segsA segsB /\
+    ~ segments_share A B C D.
+Proof.
+  set (A := mkPoint 5 5). set (B := mkPoint 6 5).
+  set (A' := mkPoint 1 0). set (B' := mkPoint 1 1).
+  set (C := mkPoint 0 0). set (D := mkPoint 2 0).
+  exists [(A, B); (A', B')], [(C, D)], A, B, C, D.
+  split; [left; reflexivity |].
+  split; [left; reflexivity |].
+  split; [intros H; injection H; lra |].
+  split; [intros H; injection H; lra |].
+  split.
+  - exists A', B', C, D.
+    split; [right; left; reflexivity |].
+    split; [left; reflexivity |].
+    exists A'. split.
+    + apply seg_in_stratum_bnd_left.
+    + exists (/ 2). unfold A', C, D; simpl. lra.
+  - intros [X [[t [_ [_ [_ HyAB]]]] [u [_ [_ [_ HyCD]]]]]].
+    unfold A, B, C, D in *; simpl in *. lra.
+Qed.
+
+(* Vacuous as stated: `Hbndint` and `Hnoshare` contradict
+   (`line_collection_bnd_int_contact_not_all_no_share`).  Kept for its
+   callers; it is the nominated form specialised to the global hypothesis. *)
 Theorem line_collection_test10_de9im_pointset :
   forall segsA segsB A B C D,
     In (A, B) segsA ->
@@ -742,23 +817,9 @@ Theorem line_collection_test10_de9im_pointset :
     line_collection_de9im_pointset segsA segsB ll_matrix_paper_test10.
 Proof.
   intros segsA segsB A B C D HinA HinB HneAB HneCD Hbndint Hnoshare.
-  unfold line_collection_de9im_pointset.
-  destruct (line_collection_no_share_empty_meet_cells segsA segsB A B C D HinA HinB Hnoshare)
-    as [Hii [Hib Hbb]].
-  destruct (line_collection_test10_de9im_rows segsA segsB A B C D HinA HinB HneAB HneCD Hbndint Hnoshare)
-    as [Hbi [Hie [Hei Hee]]].
-  destruct (line_collection_be_eb_test10_cells segsA segsB A B C D HinA HinB Hnoshare)
-    as [Hbe Heb].
-  repeat split.
-  - unfold im_ii, ll_matrix_paper_test10. simpl. exact Hii.
-  - unfold im_ib, ll_matrix_paper_test10. simpl. exact Hib.
-  - exact Hie.
-  - exact Hbi.
-  - unfold im_bb, ll_matrix_paper_test10. simpl. exact Hbb.
-  - exact Hbe.
-  - exact Hei.
-  - exact Heb.
-  - exact Hee.
+  apply (line_collection_test10_de9im_pointset_nominated segsA segsB A B C D);
+    try assumption.
+  exact (Hnoshare A B C D HinA HinB).
 Qed.
 
 (* -------------------------------------------------------------------------- *)
@@ -779,3 +840,6 @@ Print Assumptions matrix_dim_join_ok.
 Print Assumptions line_collection_de9im_pointset_join.
 Print Assumptions line_collection_matrix_fold_sound.
 Print Assumptions line_collection_test10_de9im_pointset.
+Print Assumptions line_collection_bnd_int_contact_not_all_no_share.
+Print Assumptions line_collection_test10_de9im_pointset_nominated.
+Print Assumptions line_collection_test10_nominated_witness.
