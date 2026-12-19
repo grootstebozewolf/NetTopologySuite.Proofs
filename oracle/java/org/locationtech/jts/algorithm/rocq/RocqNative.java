@@ -153,6 +153,13 @@ public final class RocqNative {
         }
     }
 
+    public static boolean passesThroughHotPixelExec(
+        double p0x, double p0y, double p1x, double p1y, double cx, double cy) {
+        synchronized (GATE) {
+            return require().nts_rocq_passes_through_hot_pixel_exec(p0x, p0y, p1x, p1y, cx, cy) == 1;
+        }
+    }
+
     public static double inCircle(
         double ax, double ay, double bx, double by,
         double cx, double cy, double px, double py) {
@@ -194,6 +201,8 @@ public final class RocqNative {
             double q0x, double q0y, double q1x, double q1y,
             DoubleByReference outX, DoubleByReference outY);
         int nts_rocq_passes_through_hot_pixel(
+            double p0x, double p0y, double p1x, double p1y, double cx, double cy);
+        int nts_rocq_passes_through_hot_pixel_exec(
             double p0x, double p0y, double p1x, double p1y, double cx, double cy);
         double nts_rocq_in_circle(
             double ax, double ay, double bx, double by,

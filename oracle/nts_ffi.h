@@ -157,6 +157,14 @@ int32_t nts_rocq_passes_through_hot_pixel(double p0x, double p0y,
                                           double p1x, double p1y,
                                           double cx,  double cy);
 
+/* b64_passes_through_hot_pixel_exec -- proved-complete outward-rounded
+   Liang-Barsky filter (PassesThrough_b64_executable.v).  Never drops a
+   real closed-pixel touch (false positives of a few ulps allowed).
+   (cx, cy) is the hot-pixel centre.  Returns 0/1. */
+int32_t nts_rocq_passes_through_hot_pixel_exec(double p0x, double p0y,
+                                               double p1x, double p1y,
+                                               double cx,  double cy);
+
 /* Half-open variant (tight pixel ownership). Returns 0/1. */
 int32_t nts_rocq_passes_through_hot_pixel_halfopen(double p0x, double p0y,
                                                    double p1x, double p1y,

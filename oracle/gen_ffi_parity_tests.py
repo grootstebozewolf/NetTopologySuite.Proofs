@@ -378,6 +378,15 @@ def gen_passes(rng, curated_only=False):
         (float("nan"), 0, 1, 1, 0, 0),
         (0, 0, float("inf"), float("inf"), 3, 3),
         (-0.0, -0.0, 1.0, 1.0, -0.0, -0.0),
+        # c2_false corner-touch witness (PassesThrough_b64_c2_counterexample.v)
+        (
+            float.fromhex("-0x1.ad7d2652adcf4p+1"),
+            float.fromhex("0x1.86d996d4a2000p+0"),
+            float.fromhex("0x1.f57d2652adcf4p+4"),
+            float.fromhex("-0x1.0b6ccb6a51000p+4"),
+            1.0,
+            0.0,
+        ),
     ]
     out = [tuple(map(hx, c)) for c in curated]
     if curated_only:
@@ -398,6 +407,14 @@ def gen_passes(rng, curated_only=False):
 mode(
     "PASSES_THROUGH_FILTER", 6,
     lambda v: ["PASSES_THROUGH_FILTER"] + pts(v, 3),
+    norm_code_only(BOOL_CODE),
+    norm_probe_int_only,
+    gen_passes,
+)
+
+mode(
+    "PASSES_THROUGH_EXEC", 6,
+    lambda v: ["PASSES_THROUGH_EXEC"] + pts(v, 3),
     norm_code_only(BOOL_CODE),
     norm_probe_int_only,
     gen_passes,

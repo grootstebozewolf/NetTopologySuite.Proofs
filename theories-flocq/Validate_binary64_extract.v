@@ -49,6 +49,8 @@ From NTS.Proofs       Require Import CircularCookZ.  (* I_circles_z — integer 
 From NTS.Proofs       Require Import HausdorffDiscreteQ.  (* q_ddh_sq / q_hsymm_sq — HAUSDORFF_DIRECTED / HAUSDORFF_SYMM exact rationals *)
 From NTS.Proofs.Flocq Require Import HotPixel_b64.    (* b64_snap_coord, b64_one/two/half *)
 From NTS.Proofs.Flocq Require Import PassesThrough_b64_compute.
+From NTS.Proofs.Flocq Require Import PassesThrough_b64_conservative.
+From NTS.Proofs.Flocq Require Import PassesThrough_b64_executable.
 From NTS.Proofs.Flocq Require Import InCircle_b64_compute.   (* b64_inCircle *)
 From NTS.Proofs.Flocq Require Import ArcLineIntersect_b64_exact. (* b64_arc_line_intersect_point_x/y *)
 From NTS.Proofs.Flocq Require Import B64_Pff_bridge.        (* b64_TwoSum *)
@@ -138,6 +140,19 @@ Extract Constant HotPixel_b64.b64_half => "0.5".
 (* here these agree with the Coq `if b64_le .. then .. else ..` bodies.        *)
 Extract Constant PassesThrough_b64_compute.b64_min => "Float.min".
 Extract Constant PassesThrough_b64_compute.b64_max => "Float.max".
+
+(* Conservative outward-rounded hot-pixel filter (PassesThrough_b64_conservative.v,
+   PassesThrough_b64_executable.v).  Binary.is_finite pattern-matches on
+   binary_float (stubbed above), Binary.Bpred/Bsucc map to IEEE nextDown/nextUp
+   (OCaml Float.pred/Float.succ), and the four domain/denominator threshold
+   constants are B754_finite literals for +/-2^500 and +/-2^-500. *)
+Extract Constant Binary.is_finite => "fun _ _ x -> Float.is_finite x".
+Extract Constant Binary.Bpred => "fun _ _ x -> Float.pred x".
+Extract Constant Binary.Bsucc => "fun _ _ x -> Float.succ x".
+Extract Constant PassesThrough_b64_conservative.b64_p500  => "(0x1.0000000000000p+500)".
+Extract Constant PassesThrough_b64_conservative.b64_m500  => "(-0x1.0000000000000p+500)".
+Extract Constant PassesThrough_b64_conservative.b64_pn500 => "(0x1.0000000000000p-500)".
+Extract Constant PassesThrough_b64_conservative.b64_mn500 => "(-0x1.0000000000000p-500)".
 
 (* b64_snap_coord = Bnearbyint mode_NE (round half to even).  Its Coq body     *)
 (* constructs binary_floats (B754_finite stub); override with the native       *)
@@ -321,6 +336,7 @@ Extraction "oracle/extracted.ml"
   b64_intersect_point_y
   edge_in_result
   b64_passes_through_hot_pixel_compute
+  b64_passes_through_hot_pixel_exec
   b64_passes_through_hot_pixel_halfopen_compute
   b64_inCircle
   b64_arc_line_intersect_point_x

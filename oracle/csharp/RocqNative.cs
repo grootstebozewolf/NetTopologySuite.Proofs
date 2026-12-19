@@ -116,6 +116,10 @@ namespace NetTopologySuite.Robust.Native
             double p0x, double p0y, double p1x, double p1y, double cx, double cy);
 
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nts_rocq_passes_through_hot_pixel_exec(
+            double p0x, double p0y, double p1x, double p1y, double cx, double cy);
+
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int nts_rocq_passes_through_hot_pixel_halfopen(
             double p0x, double p0y, double p1x, double p1y, double cx, double cy);
 
@@ -318,6 +322,16 @@ namespace NetTopologySuite.Robust.Native
             lock (Gate)
             {
                 return RocqNativeMethods.nts_rocq_passes_through_hot_pixel(
+                    p0x, p0y, p1x, p1y, cx, cy) == 1;
+            }
+        }
+
+        public static bool PassesThroughHotPixelExec(
+            double p0x, double p0y, double p1x, double p1y, double cx, double cy)
+        {
+            lock (Gate)
+            {
+                return RocqNativeMethods.nts_rocq_passes_through_hot_pixel_exec(
                     p0x, p0y, p1x, p1y, cx, cy) == 1;
             }
         }

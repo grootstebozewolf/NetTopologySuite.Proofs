@@ -154,6 +154,12 @@ let intersect_point_xy (a : float array) : float array =
 let passes_through_hot_pixel (a : float array) : int =
   code_of_bool (b64_passes_through_hot_pixel_compute (pt a 0) (pt a 2) (pt a 4))
 
+(* Proved-complete conservative filter (PassesThrough_b64_executable.v:
+   b64_passes_through_complete_exec).  Outward-rounded via pred/succ;
+   false positives of a few ulps allowed, zero false negatives on closed touch. *)
+let passes_through_hot_pixel_exec (a : float array) : int =
+  code_of_bool (b64_passes_through_hot_pixel_exec (pt a 0) (pt a 2) (pt a 4))
+
 let passes_through_hot_pixel_halfopen (a : float array) : int =
   code_of_bool
     (b64_passes_through_hot_pixel_halfopen_compute (pt a 0) (pt a 2) (pt a 4))
@@ -235,6 +241,8 @@ let () =
   Callback.register "nts_ffi_intersect_point" intersect_point;
   Callback.register "nts_ffi_intersect_point_xy" intersect_point_xy;
   Callback.register "nts_ffi_passes_through_hot_pixel" passes_through_hot_pixel;
+  Callback.register "nts_ffi_passes_through_hot_pixel_exec"
+    passes_through_hot_pixel_exec;
   Callback.register "nts_ffi_passes_through_hot_pixel_halfopen"
     passes_through_hot_pixel_halfopen;
   Callback.register "nts_ffi_snap_coord" snap_coord;
