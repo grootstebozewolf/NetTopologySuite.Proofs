@@ -221,6 +221,14 @@ int32_t nts_rocq_passes_through_hot_pixel(double p0x, double p0y,
   return nts_call_int("nts_ffi_passes_through_hot_pixel", v, 6);
 }
 
+int32_t nts_rocq_passes_through_hot_pixel_exec(double p0x, double p0y,
+                                               double p1x, double p1y,
+                                               double cx,  double cy)
+{
+  const double v[6] = { p0x, p0y, p1x, p1y, cx, cy };
+  return nts_call_int("nts_ffi_passes_through_hot_pixel_exec", v, 6);
+}
+
 int32_t nts_rocq_passes_through_hot_pixel_halfopen(double p0x, double p0y,
                                                    double p1x, double p1y,
                                                    double cx,  double cy)
