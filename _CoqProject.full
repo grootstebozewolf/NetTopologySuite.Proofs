@@ -3211,6 +3211,7 @@ theories/PassesThroughC2WidthPark.v
 # Hit2 | Hit1 | Touch | Empty | Decline from sign tests only — no sqrt,
 # no atan2; hens mirror I_circles_z. 0-axiom. Map #767 seam (research #772).
 theories/CircularCookLineArcZ.v
+theories/CircularCookArcArcZ.v
 # Q -> R soundness bridge for I_line_arc: not Empty <-> ArcIntersect.arc_chord_intersects
 # on the classifier's domain (D <> 0, non-degenerate chord). Reals (Category C).
 theories/CircularCookLineArcR.v
