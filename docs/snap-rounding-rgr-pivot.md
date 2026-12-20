@@ -5,7 +5,7 @@
 thread). The Red–Green–Refactor cycle on the **rounded compute filter**
 (`b64_passes_through_hot_pixel_compute` / `_halfopen_compute`) has reached its
 natural end: the RED is exhaustively machine-checked, the only remaining
-"rehabilitate the rounded filter" target (C2) is **blocked**, and the GREEN
+"rehabilitate the rounded filter" target (C2) is **refuted**, and the GREEN
 that actually matters lives on the **exact R-spec**, not the rounded filter.
 This document records the risk/cost reasoning and the pivot — same shape as
 [`soundness-strategy.md`](soundness-strategy.md)'s Path 1 / Path 2 split: the
@@ -91,17 +91,10 @@ properties a noder primitive needs (all `Qed` except where noted).**
    the passes-through primitive is closed (it depends on a trustworthy
    passes-through verdict).
 
-### Why this is the risk/cost-optimal pivot
+### Outcome
 
-C2 and C1 are *both* "strongly evidenced, unproven", but they are not equal
-bets. C2's blocker is a no-outward-guarantee rounding argument with no known
-handle — high chance the effort yields nothing shippable. C1's path is the same
-integer/dyadic exactness reasoning already shipped for orientation
-(`Orient_b64_exact.v`, Path 2) and for snap idempotence
-(`b64_snap_idempotent_finite`): a regime where the relevant quantities are
-exactly representable so the rounded and exact decisions coincide. Same
-evidence weight, far lower execution risk — and C1 delivers the *soundness*
-headline (in-regime) that C2 cannot.
+C1 is proved; C2 is refuted, then repaired by outward rounding — see
+[`c2-completeness-counterexample-2026-11.md`](c2-completeness-counterexample-2026-11.md).
 
 ## Future paths left open
 

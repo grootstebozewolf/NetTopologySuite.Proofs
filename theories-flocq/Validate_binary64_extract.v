@@ -46,6 +46,7 @@ From NTS.Proofs.Flocq Require Import Intersect_b64.
 From NTS.Proofs.Flocq Require Import Intersect_b64_exact.
 From NTS.Proofs       Require Import OverlayGraph.   (* edge_in_result *)
 From NTS.Proofs       Require Import CircularCookZ.  (* I_circles_z — integer discriminant *)
+From NTS.Proofs       Require Import CircularCookLineArcZ.  (* I_line_arc_z — I_CIRC_CHORD *)
 From NTS.Proofs       Require Import HausdorffDiscreteQ.  (* q_ddh_sq / q_hsymm_sq — HAUSDORFF_DIRECTED / HAUSDORFF_SYMM exact rationals *)
 From NTS.Proofs.Flocq Require Import HotPixel_b64.    (* b64_snap_coord, b64_one/two/half *)
 From NTS.Proofs.Flocq Require Import PassesThrough_b64_compute.
@@ -332,6 +333,7 @@ Extraction "oracle/extracted.ml"
   b64_snap_coord_scaled
   b64_orient2d_exact
   I_circles_z
+  I_line_arc_z
   q_ddh_sq
   q_hsymm_sq
   asxq_sector

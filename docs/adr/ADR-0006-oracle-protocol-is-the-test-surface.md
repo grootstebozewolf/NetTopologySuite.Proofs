@@ -124,3 +124,11 @@ keywords (`INTERSECT_FILTERED`, `INTERSECT_POINT_XY`,
 `OVERLAY_UNIFIED`, `ORIENT`). No new keyword. No FFI pin. No
 RocqRefRunner dispatch. No extract `eval` collapse. Status of this
 ADR stays **Accepted**.
+
+**I_CIRC_CHORD (2026-10-10).** The one exception to "no new keyword"
+(#964): an Oracle adapter (Decision 1–2) on extracted
+`CircularCookLineArcZ.v : I_line_arc_z`. Request `I_CIRC_CHORD`, then
+digits-only `ax ay mx my cx cy`, then `px py qx qy`. Reply: the classifier
+with root tags dropped — `HIT 0 1`, `HIT 0`, `HIT 1`, `TOUCH 0`, `EMPTY`,
+`DECLINE` or `NAN`; coordinates stay on the arc-chord keyword. Gate:
+`make i-circ-chord-tests`. Both statuses stay **Accepted**.
