@@ -1864,6 +1864,44 @@ let run_i_circular () =
       end
   | _ -> print_endline "NAN"
 
+(* ----- I_CIRC_CHORD (claimId 0007-line-arc-z; spec #964).
+   ---------------------------------------------------------------------------
+   Extracted CircularCookLineArcZ.I_line_arc_z: exact chord × three-point-arc
+   classifier.  Input: `ax ay mx my cx cy` (arc start/mid/end) then
+   `px py qx qy` (chord), digits-only integers as for I_CIRCULAR; anything
+   else → NAN.  The wire order is arc-then-chord; the classifier is called
+   chord-first.  The reply projects the classifier with every root tag
+   dropped:  HIT 0 1 | HIT 0 | HIT 1 | TOUCH 0 | EMPTY | DECLINE | NAN.
+   Hen 0 = plus root, 1 = minus root.  No coordinate, no t, no tag.
+   Coordinates stay on ARC_SEGMENT_XY. *)
+let parse_z_tokens n line =
+  let toks =
+    List.filter (fun s -> s <> "") (String.split_on_char ' ' (String.trim line)) in
+  if List.length toks <> n then None
+  else
+    let zs = List.map parse_z_token toks in
+    if List.for_all (fun o -> o <> None) zs
+    then Some (List.map (function Some z -> coq_z_of_bigz z | None -> assert false) zs)
+    else None
+
+let read_line_opt () = try Some (input_line stdin) with End_of_file -> None
+
+let run_i_circ_chord () =
+  let arc = match read_line_opt () with Some l -> parse_z_tokens 6 l | None -> None in
+  let chord = match read_line_opt () with Some l -> parse_z_tokens 4 l | None -> None in
+  match arc, chord with
+  | Some [ax; ay; mx; my; cx; cy], Some [px; py; qx; qy] ->
+      let pt x y = { zx = x; zy = y } in
+      begin match i_line_arc_z (pt px py) (pt qx qy) (pt ax ay) (pt mx my) (pt cx cy) with
+      | ILAHit2 (hp, hm, _, _) ->
+          Printf.printf "HIT %d %d\n" (int_of_coq_nat hp) (int_of_coq_nat hm)
+      | ILAHit1 (_, h, _) -> Printf.printf "HIT %d\n" (int_of_coq_nat h)
+      | ILATouch (h, _) -> Printf.printf "TOUCH %d\n" (int_of_coq_nat h)
+      | ILAEmpty -> print_endline "EMPTY"
+      | ILADecline -> print_endline "DECLINE"
+      end
+  | _ -> print_endline "NAN"
+
 (* ----- HAUSDORFF_DIRECTED / HAUSDORFF_SYMM (claimId 423-t10-oracle).
    ---------------------------------------------------------------------------
    Extracted HausdorffDiscreteQ.q_ddh_sq / q_hsymm_sq: JTS
@@ -4955,6 +4993,7 @@ let () =
        | "B64_DECASTELJAU"          -> run_b64_decasteljau ()
        | "ARC_ARC_XY"               -> run_arc_arc_xy ()
        | "I_CIRCULAR"               -> run_i_circular ()
+       | "I_CIRC_CHORD"             -> run_i_circ_chord ()
        | "HAUSDORFF_DIRECTED"       -> run_hausdorff_directed ()
        | "HAUSDORFF_SYMM"           -> run_hausdorff_symm ()
        | "DISC_OVERLAY"             -> run_disc_overlay ()
