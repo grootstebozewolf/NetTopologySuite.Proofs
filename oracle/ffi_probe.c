@@ -156,6 +156,13 @@ int main(int argc, char **argv)
     return 0;
   }
 
+  if (strcmp(mode, "PASSES_THROUGH_EXEC") == 0) {
+    need(6, mode);
+    printf("%d\n", (int)nts_rocq_passes_through_hot_pixel_exec(
+                       vals[0], vals[1], vals[2], vals[3], vals[4], vals[5]));
+    return 0;
+  }
+
   if (strcmp(mode, "PASSES_THROUGH_HALFOPEN") == 0) {
     need(6, mode);
     printf("%d\n", (int)nts_rocq_passes_through_hot_pixel_halfopen(

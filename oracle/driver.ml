@@ -589,6 +589,12 @@ let run_passes_through_filter () =
   let c  = parse_point (input_line stdin) in
   print_endline (bool_string (b64_passes_through_hot_pixel_compute p0 p1 c))
 
+let run_passes_through_exec () =
+  let p0 = parse_point (input_line stdin) in
+  let p1 = parse_point (input_line stdin) in
+  let c  = parse_point (input_line stdin) in
+  print_endline (bool_string (b64_passes_through_hot_pixel_exec p0 p1 c))
+
 let run_passes_through_halfopen () =
   let p0 = parse_point (input_line stdin) in
   let p1 = parse_point (input_line stdin) in
@@ -4920,6 +4926,7 @@ let () =
        | "INTERSECT_POINT_FILTERED" -> run_intersect_point_filtered ()
        | "INTERSECT_POINT_XY"       -> run_intersect_point_xy ()
        | "PASSES_THROUGH_FILTER"    -> run_passes_through_filter ()
+       | "PASSES_THROUGH_EXEC"      -> run_passes_through_exec ()
        | "PASSES_THROUGH_HALFOPEN"  -> run_passes_through_halfopen ()
        | "HOLE_PRECISION_AUDIT"          -> run_hole_precision_audit ()
        | "HOLES_SURVIVE_PRECISION"       -> run_holes_survive_precision ()

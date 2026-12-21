@@ -125,6 +125,13 @@ public:
             p0x, p0y, p1x, p1y, cx, cy) == 1;
     }
 
+    static bool passesThroughHotPixelExec(
+        double p0x, double p0y, double p1x, double p1y, double cx, double cy) {
+        std::lock_guard<std::mutex> lock(instance().gate_);
+        return instance().require().passes_through_hot_pixel_exec_(
+            p0x, p0y, p1x, p1y, cx, cy) == 1;
+    }
+
     static bool passesThroughHotPixelHalfOpen(
         double p0x, double p0y, double p1x, double p1y, double cx, double cy) {
         std::lock_guard<std::mutex> lock(instance().gate_);
@@ -212,6 +219,7 @@ private:
     FnIntersect intersect_sign_filtered_ = nullptr;
     FnIntersectPt intersect_point_ = nullptr;
     FnPass passes_through_hot_pixel_ = nullptr;
+    FnPass passes_through_hot_pixel_exec_ = nullptr;
     FnPass passes_through_hot_pixel_halfopen_ = nullptr;
     FnSnap snap_coord_ = nullptr;
     FnSnapScaled snap_coord_scaled_ = nullptr;
@@ -279,6 +287,7 @@ private:
         intersect_sign_filtered_ = sym<FnIntersect>("nts_rocq_intersect_sign_filtered");
         intersect_point_ = sym<FnIntersectPt>("nts_rocq_intersect_point");
         passes_through_hot_pixel_ = sym<FnPass>("nts_rocq_passes_through_hot_pixel");
+        passes_through_hot_pixel_exec_ = sym<FnPass>("nts_rocq_passes_through_hot_pixel_exec");
         passes_through_hot_pixel_halfopen_ = sym<FnPass>("nts_rocq_passes_through_hot_pixel_halfopen");
         snap_coord_ = sym<FnSnap>("nts_rocq_snap_coord");
         snap_coord_scaled_ = sym<FnSnapScaled>("nts_rocq_snap_coord_scaled");
