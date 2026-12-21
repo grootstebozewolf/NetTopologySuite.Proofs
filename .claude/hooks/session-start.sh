@@ -7,14 +7,14 @@
 # corpus immediately — without re-discovering the host-install fallback by
 # hand every session.
 #
-# ROCQ VERSION (2026-07 upgrade to 9.2.0): the shipping toolchain (Dockerfile,
-# CI) is Rocq 9.2.0.  The `rocq/rocq-prover:9.2.0` image bundles a matching
+# ROCQ VERSION (2026-12 upgrade to 9.3.1): the shipping toolchain (Dockerfile,
+# CI) is Rocq 9.3.1.  The `rocq/rocq-prover:9.3.1` image bundles a matching
 # rocq-stdlib, but the DEFAULT opam repo used by this host-install fallback may
 # not yet carry `rocq-stdlib` for 9.2 (rocq-core and rocq-stdlib are published
-# independently, and stdlib can lag).  So we TRY 9.2.0 (letting opam resolve the
-# matching stdlib) and fall back to the previous known-good pin (9.1.1 +
-# rocq-stdlib 9.0.0) when 9.2 is not yet resolvable — the dev env never breaks
-# and auto-adopts 9.2 the moment opam can satisfy it.
+# independently, and stdlib can lag).  So we TRY 9.3.1 (letting opam resolve the
+# matching stdlib) and fall back to the previous known-good pin (9.2.0 +
+# rocq-stdlib 9.1.0) when 9.3 is not yet resolvable — the dev env never breaks
+# and auto-adopts 9.3 the moment opam can satisfy it.
 #
 # This mirrors docs/development-environment.md (the proven restricted-network
 # recipe) and only the reachable hosts it documents are used:
@@ -33,10 +33,10 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
 fi
 
 SWITCH="nts-flocq"
-ROCQ_VER="9.2.0"                    # shipping target (Dockerfile / CI)
-FALLBACK_ROCQ_VER="9.1.1"          # known-good pin while 9.2 stdlib lags in opam
-FALLBACK_STDLIB_VER="9.0.0"
-FLOCQ_TAG="flocq-4.2.2"
+ROCQ_VER="9.3.1"                    # shipping target (Dockerfile / CI)
+FALLBACK_ROCQ_VER="9.2.0"          # known-good pin while 9.3 stdlib lags in opam
+FALLBACK_STDLIB_VER="9.1.0"
+FLOCQ_TAG="coq-flocq.4.2.2"
 
 log() { echo "[session-start] $*"; }
 
@@ -81,9 +81,11 @@ fi
 eval "$(opam env --switch="$SWITCH")"
 
 # --- 3. Rocq (rocq-core + rocq-stdlib) from the default opam repo ------------
-# Prefer the shipping target (9.2.0, matching stdlib resolved by opam); fall
-# back to the known-good pin if the default opam repo can't yet satisfy 9.2.
-if ! rocq --version 2>/dev/null | grep -qE "$ROCQ_VER|$FALLBACK_ROCQ_VER"; then
+# Prefer the shipping target (9.3.1, matching stdlib resolved by opam); fall
+# back to the known-good pin if the default opam repo can't yet satisfy 9.3.
+# Only the shipping version counts as provisioned, so a switch left on the
+# fallback (or on the previous shipping 9.2.0) is upgraded to $ROCQ_VER.
+if ! rocq --version 2>/dev/null | grep -qE "$ROCQ_VER"; then
   log "installing rocq-core.$ROCQ_VER (+ matching rocq-stdlib; source build, slow first run)"
   if ! opam install --confirm-level=unsafe-yes "rocq-core.$ROCQ_VER" rocq-stdlib 2>/dev/null; then
     log "rocq $ROCQ_VER not resolvable in this opam repo yet — falling back to $FALLBACK_ROCQ_VER"
@@ -93,24 +95,43 @@ if ! rocq --version 2>/dev/null | grep -qE "$ROCQ_VER|$FALLBACK_ROCQ_VER"; then
   eval "$(opam env --switch="$SWITCH")"
 fi
 
-# --- 4. Flocq (binary64 layer) from gitlab source ---------------------------
-# coq.inria.fr (coq-released opam repo) is typically blocked; the flocq-4.2.2
-# git tag on gitlab.inria.fr produces byte-identical .vo files.  The source
-# build installs into Rocq's user-contrib (NOT as an opam/ocamlfind package),
-# so detect it there.
-if [ ! -d "$(rocq -where)/user-contrib/Flocq" ]; then
-  log "building Flocq $FLOCQ_TAG from source"
-  tmp="$(mktemp -d)"
-  git clone --depth 1 --branch "$FLOCQ_TAG" \
-    https://gitlab.inria.fr/flocq/flocq.git "$tmp/flocq"
-  (
-    cd "$tmp/flocq"
-    autoconf
-    COQC="rocq c" COQDEP="rocq dep" ./configure
-    ./remake --jobs="$(nproc)"
-    ./remake install
-  )
-  rm -rf "$tmp"
+# --- 4. Flocq (binary64 layer): upstream coq-flocq.4.2.2 via in-repo overlay --
+# Same recipe as the Dockerfile: the in-repo overlay toolchain/opam-overlay
+# carries the EXISTING opam package coq-flocq.4.2.2 with its upstream source
+# tarball, with only the dependencies moved to rocq-core/rocq-stdlib and
+# ./configure told to use `rocq c`.  If opam cannot use the overlay (for
+# example coq-released or the Flocq download host is unreachable), fall back
+# to building the same upstream flocq-4.2.2 release from its gitlab tag, as
+# docs/development-environment.md describes.  Either way Flocq installs into
+# Rocq's user-contrib (NOT as an opam/ocamlfind package), so detect it there.
+# A Flocq already present from another pin (for example 4.2.3) is replaced.
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+flocq_installed_ok() {
+  [ -d "$(rocq -where)/user-contrib/Flocq" ] || return 1
+  printf 'From Flocq Require Import Version.\nFrom Stdlib Require Import BinNat.\nGoal (Flocq_version =? 40202)%%N = true. reflexivity. Qed.\n' \
+    | rocq top -quiet 2>&1 | { ! grep -q "Error"; }
+}
+if ! flocq_installed_ok; then
+  log "installing Flocq $FLOCQ_TAG via the in-repo opam overlay"
+  if ! (
+    opam repository add nts-flocq-overlay "$REPO_ROOT/toolchain/opam-overlay" --rank 1 -y
+    trap 'opam repository remove nts-flocq-overlay -y >/dev/null 2>&1 || true' EXIT
+    opam install --confirm-level=unsafe-yes coq-flocq.4.2.2
+  ); then
+    log "opam overlay install failed; building upstream flocq-4.2.2 from gitlab source"
+    tmp="$(mktemp -d)"
+    git clone --depth 1 --branch flocq-4.2.2 \
+      https://gitlab.inria.fr/flocq/flocq.git "$tmp/flocq"
+    (
+      cd "$tmp/flocq"
+      autoconf
+      ./configure COQC="rocq c" COQDEP="rocq dep"
+      ./remake --jobs="$(nproc)"
+      ./remake install
+    )
+    rm -rf "$tmp"
+  fi
+  opam repository remove nts-flocq-overlay -y >/dev/null 2>&1 || true
 fi
 
 # --- 5. Persist the opam environment for the whole session ------------------

@@ -25,7 +25,7 @@ fi
 
 echo "Rocq:  $ROCQ_VERSION"
 echo "Flocq: $FLOCQ_VERSION"
-[[ "$ROCQ_VERSION" == "9.2.0" ]] || echo "WARNING: expected Rocq 9.2.0"
+[[ "$ROCQ_VERSION" == "9.3.1" ]] || echo "WARNING: expected Rocq 9.3.1"
 [[ "$FLOCQ_VERSION" == "4.2.2" ]] || echo "WARNING: expected Flocq 4.2.2"
 
 if [ ! -f Makefile.gen ] || [ _CoqProject.full -nt Makefile.gen ]; then
