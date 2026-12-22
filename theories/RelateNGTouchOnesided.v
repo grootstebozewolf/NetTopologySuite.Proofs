@@ -52,20 +52,14 @@ From NTS.Proofs Require Import DE9IM Distance Orientation RelateMatrixTriangle
   RelateNGCore RelateNGDisjoint RelateNGComplete.
 Local Open Scope R_scope.
 
-Lemma andb_true_xorb_false : forall a b : bool,
-  a && b = true -> xorb a b = false.
-Proof.
-  intros a b H. destruct a, b; simpl in *; try discriminate; reflexivity.
-Qed.
-
 Lemma leftover_I_no_onesided :
   touch_onesided_t_b
     (mkPoint 0 0) (mkPoint 2 0) (mkPoint 0 1)
     (mkPoint 1 0) (mkPoint 3 0) (mkPoint 2 1) = false.
 Proof.
   unfold touch_onesided_t_b.
-  apply andb_true_xorb_false.
-  exact tjunction_touch_partial_edge_b.
+  destruct (andb_prop _ _ tjunction_touch_partial_edge_b) as [Ha Hb].
+  rewrite Ha, Hb. reflexivity.
 Qed.
 
 Lemma leftover_III_onesided_true :
