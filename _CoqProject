@@ -536,3 +536,6 @@ theories/QedInterval.v
 theories/QedRoots.v
 theories/QedRootsRefute.v
 theories/QedRootsExamples.v
+
+# ERA issue #48 planar CIRCULARSTRING fidelity proofs (3-axiom, no Admitted)
+theories/CircularStringFidelity.v
