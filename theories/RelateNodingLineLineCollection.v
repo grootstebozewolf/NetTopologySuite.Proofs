@@ -295,6 +295,36 @@ Proof.
   apply segments_bounded_ee_dim2_cell.
 Qed.
 
+(* Satisfiable form of the test-10 rows (vacuity audit follow-up to #1075):
+   no-share is assumed for the nominated pair only, as in
+   `line_collection_test10_de9im_pointset_nominated`.  Inhabited by
+   `line_collection_test10_nominated_witness` (§18). *)
+Theorem line_collection_test10_de9im_rows_nominated :
+  forall segsA segsB A B C D,
+    In (A, B) segsA ->
+    In (C, D) segsB ->
+    A <> B ->
+    C <> D ->
+    line_collection_bnd_int_contact segsA segsB ->
+    ~ segments_share A B C D ->
+    line_collection_cell_ok segsA segsB (im_bi ll_matrix_paper_test10) LSBnd LSInt /\
+    line_collection_cell_ok segsA segsB (im_ie ll_matrix_paper_test10) LSInt LSExt /\
+    line_collection_cell_ok segsA segsB (im_ei ll_matrix_paper_test10) LSExt LSInt /\
+    line_collection_cell_ok segsA segsB (im_ee ll_matrix_paper_test10) LSExt LSExt.
+Proof.
+  intros segsA segsB A B C D HinA HinB HneAB HneCD Hbndint Hns.
+  split.
+  - apply line_collection_bnd_int_bi_cell_ok. exact Hbndint.
+  - split.
+    + apply (line_collection_no_share_ie_cell segsA segsB A B C D); assumption.
+    + split.
+      * apply (line_collection_no_share_ei_cell segsA segsB A B C D); assumption.
+      * apply (line_collection_ee_dim2_cell segsA segsB A B C D); assumption.
+Qed.
+
+(* Vacuous as stated: `Hbndint` and `Hnoshare` contradict
+   (`line_collection_bnd_int_contact_not_all_no_share`).  Kept for its
+   callers; it is the nominated form specialised to the global hypothesis. *)
 Theorem line_collection_test10_de9im_rows :
   forall segsA segsB A B C D,
     In (A, B) segsA ->
@@ -309,14 +339,9 @@ Theorem line_collection_test10_de9im_rows :
     line_collection_cell_ok segsA segsB (im_ee ll_matrix_paper_test10) LSExt LSExt.
 Proof.
   intros segsA segsB A B C D HinA HinB HneAB HneCD Hbndint Hnoshare.
-  pose proof (Hnoshare A B C D HinA HinB) as Hns.
-  split.
-  - apply line_collection_bnd_int_bi_cell_ok. exact Hbndint.
-  - split.
-    + apply (line_collection_no_share_ie_cell segsA segsB A B C D); assumption.
-    + split.
-      * apply (line_collection_no_share_ei_cell segsA segsB A B C D); assumption.
-      * apply (line_collection_ee_dim2_cell segsA segsB A B C D); assumption.
+  apply (line_collection_test10_de9im_rows_nominated segsA segsB A B C D);
+    try assumption.
+  exact (Hnoshare A B C D HinA HinB).
 Qed.
 
 Theorem line_collection_test10_intersects :
@@ -843,3 +868,4 @@ Print Assumptions line_collection_test10_de9im_pointset.
 Print Assumptions line_collection_bnd_int_contact_not_all_no_share.
 Print Assumptions line_collection_test10_de9im_pointset_nominated.
 Print Assumptions line_collection_test10_nominated_witness.
+Print Assumptions line_collection_test10_de9im_rows_nominated.
