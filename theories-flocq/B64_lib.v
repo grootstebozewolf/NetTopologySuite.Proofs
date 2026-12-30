@@ -273,7 +273,7 @@ Proof.
   unfold SpecFloat.bounded, SpecFloat.canonical_mantissa in Hb.
   apply andb_prop in Hb.
   destruct Hb as [Hc _He].
-  apply Z.eqb_eq in Hc.
+  apply Zeq_bool_eq in Hc.  (* Flocq uses Zeq_bool, not Z.eqb, on Coq 8.x *)
   unfold SpecFloat.fexp, SpecFloat.emin, prec, emax in Hc.
   set (d := Z.pos (digits2_pos m)) in Hc.
   assert (Hmax : Z.max (d + e - 53)%Z (-1074)%Z = e) by (exact Hc).

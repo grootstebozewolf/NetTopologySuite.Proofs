@@ -236,7 +236,7 @@ Proof.
     split; nra.
   - (* a - b > 0: standard positive denominator. *)
     assert (Hkey : (a - b) * /(a - b) = 1) by (apply Rinv_r; exact Hd).
-    assert (Hinv_pos : 0 < /(a - b)) by (apply Rinv_pos; exact Hd_pos).
+    assert (Hinv_pos : 0 < /(a - b)) by (apply Rinv_0_lt_compat; exact Hd_pos).
     split; nra.
 Qed.
 

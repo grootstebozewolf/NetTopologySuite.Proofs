@@ -34,7 +34,7 @@ if [ "$before" != "$after" ]; then
   exit 1
 fi
 
-make -j"$(nproc)"
+make -k -j"$(nproc)"   # -k: report every file that fails, not just the first
 
 # Older coqchk prints its summary on stderr.
 make check 2>&1 | tee "$WORK/check.log"
