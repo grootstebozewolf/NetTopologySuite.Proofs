@@ -55,7 +55,7 @@ Then build with **any** of the three supported toolchains (inspired by the
 [rocq-community/templates](https://github.com/coq-community/templates) layout):
 
 ```sh
-# opam / coq_makefile
+# opam / coq_makefile (`make check` reruns the proofs through rocqchk)
 make && make install
 
 # dune
@@ -65,7 +65,7 @@ dune build && dune install
 nix-build
 ```
 
-Requirements: `rocq-core >= 9.0` and `coq-flocq >= 4.2.0`.
+Requirements: Rocq 9.0 to 9.3 or Coq 8.15 to 8.20, and `coq-flocq` 4.2.2. CI builds and kernel-checks each of these. The dune build needs Rocq 9.
 
 > **dune + Flocq:** the dune build resolves Flocq via `(theories Flocq)` in
 > `theories-flocq/dune`, which requires Flocq to be a dune-discoverable theory

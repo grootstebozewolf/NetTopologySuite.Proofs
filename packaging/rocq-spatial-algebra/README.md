@@ -36,7 +36,7 @@ Then build with **any** of the three supported toolchains (inspired by the
 [rocq-community/templates](https://github.com/coq-community/templates) layout):
 
 ```sh
-# opam / coq_makefile
+# opam / coq_makefile (`make check` reruns the proofs through rocqchk)
 make && make install
 
 # dune
@@ -46,7 +46,7 @@ dune build && dune install
 nix-build
 ```
 
-Requirements: `rocq-core >= 9.0` and `rocq-stdlib >= 9.0` (no Flocq).
+Requirements: Rocq 9.0 to 9.3 or Coq 8.15 to 8.20 (no Flocq). CI builds and kernel-checks each of these. The dune build needs Rocq 9.
 
 To produce a standalone opam source tarball (self-contained, no corpus needed
 — bundles the opam, dune, and nix files):

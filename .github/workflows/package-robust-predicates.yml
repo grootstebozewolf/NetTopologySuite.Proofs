@@ -28,12 +28,18 @@ on:
       - 'packaging/rocq-robust-geometric-predicates/**'
       - 'Dockerfile'
       - '.github/workflows/package-robust-predicates.yml'
+      - '.github/workflows/package-matrix.yml'
+      - 'scripts/ci_package_check.sh'
+      - 'scripts/check_rocqchk_log.py'
   push:
     branches: [main]
     paths:
       - 'packaging/rocq-robust-geometric-predicates/**'
       - 'Dockerfile'
       - '.github/workflows/package-robust-predicates.yml'
+      - '.github/workflows/package-matrix.yml'
+      - 'scripts/ci_package_check.sh'
+      - 'scripts/check_rocqchk_log.py'
   workflow_dispatch:
   release:
     types: [published]
@@ -123,11 +129,21 @@ jobs:
             '
           sudo chown -R "$(id -u):$(id -g)" .
 
+  versions:
+    name: Versions
+    # On a release, only for this package's own tags (same test as `publish`).
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'rocq-robust-geometric-predicates-v')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/package-matrix.yml
+    with:
+      package: rocq-robust-geometric-predicates
+
   publish:
     name: Build tarball and publish on release
     # Only the package's own release tags; ignores corpus/oracle releases.
     if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'rocq-robust-geometric-predicates-v')
-    needs: validate
+    needs: [validate, versions]
     runs-on: ubuntu-latest
     permissions:
       contents: write   # attach the tarball to the release

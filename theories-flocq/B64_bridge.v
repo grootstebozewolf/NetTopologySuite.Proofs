@@ -189,10 +189,10 @@ Proof.
   intros x Fx.
   assert (Hsafe : b64_safe Rminus x x).
   { repeat split; try assumption.
-    rewrite Rminus_diag, b64_round_0, Rabs_R0.
+    rewrite (Rminus_diag_eq _ _ eq_refl), b64_round_0, Rabs_R0.
     apply bpow_gt_0. }
   pose proof (b64_minus_correct _ _ Hsafe) as [HB2R _].
-  rewrite HB2R, Rminus_diag.
+  rewrite HB2R, (Rminus_diag_eq _ _ eq_refl).
   apply b64_round_0.
 Qed.
 
@@ -244,7 +244,7 @@ Proof.
   intros x Fx.
   assert (Hsafe : b64_safe Rminus x x).
   { repeat split; try assumption.
-    rewrite Rminus_diag, b64_round_0, Rabs_R0.
+    rewrite (Rminus_diag_eq _ _ eq_refl), b64_round_0, Rabs_R0.
     apply bpow_gt_0. }
   apply (b64_minus_correct _ _ Hsafe).
 Qed.

@@ -238,6 +238,7 @@ ci-guards:
 	python3 scripts/b64gen/check.py
 	python3 scripts/check_consumer_tolerances.py
 	python3 scripts/check_hypothesis_ledger.py
+	python3 scripts/check_package_matrix.py
 	@echo ""
 	@echo "All guardrails passed (or see output above)."
 

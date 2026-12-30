@@ -39,8 +39,9 @@ bug-reports: "https://github.com/MerkatorBV/NetTopologySuite.Proofs/issues"
 dev-repo: "git+https://github.com/MerkatorBV/NetTopologySuite.Proofs.git"
 
 depends: [
-  "rocq-core" {>= "9.2" & < "9.3~"}
-  "rocq-stdlib"
+  # Exactly the versions built and rechecked by .github/workflows/package-matrix.yml.
+  (("rocq-core" {>= "9.0" & < "9.4~"} & "rocq-stdlib") |
+    "coq" {>= "8.15" & < "8.21~"})
 ]
 
 build: [
