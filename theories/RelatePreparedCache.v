@@ -50,10 +50,10 @@ Open Scope R_scope.
 (* 0. List-fold building blocks (fully general).                               *)
 (* ========================================================================== *)
 
+(* Generic; stdlib's Bool.negb_false_iff, kept under this name for the
+   callers that open this module (MonotoneChainParity, SheetHenRho...). *)
 Lemma negb_false_iff : forall b : bool, negb b = false <-> b = true.
-Proof.
-  intros b. destruct b; split; auto.
-Qed.
+Proof. exact Bool.negb_false_iff. Qed.
 
 Lemma Permutation_map :
   forall (A B : Type) (f : A -> B) l l',
