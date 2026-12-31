@@ -189,10 +189,10 @@ Proof.
   intros x Fx.
   assert (Hsafe : b64_safe Rminus x x).
   { repeat split; try assumption.
-    rewrite Rminus_diag, b64_round_0, Rabs_R0.
+    rewrite (Rminus_diag_eq _ _ eq_refl), b64_round_0, Rabs_R0.
     apply bpow_gt_0. }
   pose proof (b64_minus_correct _ _ Hsafe) as [HB2R _].
-  rewrite HB2R, Rminus_diag.
+  rewrite HB2R, (Rminus_diag_eq _ _ eq_refl).
   apply b64_round_0.
 Qed.
 
@@ -244,7 +244,7 @@ Proof.
   intros x Fx.
   assert (Hsafe : b64_safe Rminus x x).
   { repeat split; try assumption.
-    rewrite Rminus_diag, b64_round_0, Rabs_R0.
+    rewrite (Rminus_diag_eq _ _ eq_refl), b64_round_0, Rabs_R0.
     apply bpow_gt_0. }
   apply (b64_minus_correct _ _ Hsafe).
 Qed.
@@ -350,7 +350,7 @@ Qed.
 (* not see through the definitional unfolding.  Registering this         *)
 (* instance lets `round_le` and other Flocq lemmas resolve their         *)
 (* implicit `Valid_exp` hypotheses automatically.                         *)
-Instance valid_exp_b64_fexp : Valid_exp (SpecFloat.fexp prec emax).
+#[export] Instance valid_exp_b64_fexp : Valid_exp (SpecFloat.fexp prec emax).
 Proof.
   change (SpecFloat.fexp prec emax) with (FLT_exp (3 - emax - prec) prec).
   apply FLT_exp_valid.

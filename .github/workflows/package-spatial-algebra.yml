@@ -24,14 +24,26 @@ on:
     branches: [main]
     paths:
       - 'packaging/rocq-spatial-algebra/**'
+      # the vendored sources, as in MANIFEST (scripts/check_package_matrix.py)
+      - 'theories/DE9IM.v'
+      - 'theories/RelateIntDetBound.v'
       - 'Dockerfile'
       - '.github/workflows/package-spatial-algebra.yml'
+      - '.github/workflows/package-matrix.yml'
+      - 'scripts/ci_package_check.sh'
+      - 'scripts/check_rocqchk_log.py'
   push:
     branches: [main]
     paths:
       - 'packaging/rocq-spatial-algebra/**'
+      # the vendored sources, as in MANIFEST (scripts/check_package_matrix.py)
+      - 'theories/DE9IM.v'
+      - 'theories/RelateIntDetBound.v'
       - 'Dockerfile'
       - '.github/workflows/package-spatial-algebra.yml'
+      - '.github/workflows/package-matrix.yml'
+      - 'scripts/ci_package_check.sh'
+      - 'scripts/check_rocqchk_log.py'
   workflow_dispatch:
   release:
     types: [published]
@@ -115,10 +127,20 @@ jobs:
             '
           sudo chown -R "$(id -u):$(id -g)" .
 
+  versions:
+    name: Versions
+    # On a release, only for this package's own tags (same test as `publish`).
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'rocq-spatial-algebra-v')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/package-matrix.yml
+    with:
+      package: rocq-spatial-algebra
+
   publish:
     name: Build tarball and publish on release
     if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'rocq-spatial-algebra-v')
-    needs: validate
+    needs: [validate, versions]
     runs-on: ubuntu-latest
     permissions:
       contents: write

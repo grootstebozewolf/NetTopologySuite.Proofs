@@ -1,0 +1,51 @@
+name: Package version matrix
+
+# Build, rocqchk and install one opam package on every Coq / Rocq version its
+# `depends` accepts.  Called by the package-*.yml workflows; `publish` needs it,
+# so a package cannot be released with a version range that was not tested.
+#
+# The list below and the bounds in packaging/*/*.opam change together:
+# scripts/check_package_matrix.py (make ci-guards) fails when they differ.
+#
+# Images are the official ones, by minor version.  They follow the latest
+# patch release; Docker Hub deletes the tag of a superseded patch version.
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: Directory under packaging/, also the opam package name
+        required: true
+        type: string
+
+jobs:
+  check:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - coqorg/coq:8.15
+          - coqorg/coq:8.16
+          - coqorg/coq:8.17
+          - coqorg/coq:8.18
+          - coqorg/coq:8.19
+          - coqorg/coq:8.20
+          - rocq/rocq-prover:9.0
+          - rocq/rocq-prover:9.1
+          - rocq/rocq-prover:9.2
+          - rocq/rocq-prover:9.3
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build, rocqchk, install, load
+        env:
+          PACKAGE: ${{ inputs.package }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm -v "$PWD:/workspace:ro" -w /workspace "$IMAGE" \
+            bash -lc 'bash scripts/ci_package_check.sh "$1"' _ "$PACKAGE"

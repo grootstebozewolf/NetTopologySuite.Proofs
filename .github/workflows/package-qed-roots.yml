@@ -24,16 +24,34 @@ on:
     branches: [main]
     paths:
       - 'packaging/rocq-qed-roots/**'
+      # the vendored sources, as in MANIFEST (scripts/check_package_matrix.py)
+      - 'theories/QedPoly.v'
+      - 'theories/QedInterval.v'
+      - 'theories/QedRoots.v'
+      - 'theories/QedRootsRefute.v'
+      - 'theories/QedRootsExamples.v'
       - 'packaging/rocq-spatial-algebra/**'
       - 'Dockerfile'
       - '.github/workflows/package-qed-roots.yml'
+      - '.github/workflows/package-matrix.yml'
+      - 'scripts/ci_package_check.sh'
+      - 'scripts/check_rocqchk_log.py'
   push:
     branches: [main]
     paths:
       - 'packaging/rocq-qed-roots/**'
+      # the vendored sources, as in MANIFEST (scripts/check_package_matrix.py)
+      - 'theories/QedPoly.v'
+      - 'theories/QedInterval.v'
+      - 'theories/QedRoots.v'
+      - 'theories/QedRootsRefute.v'
+      - 'theories/QedRootsExamples.v'
       - 'packaging/rocq-spatial-algebra/**'
       - 'Dockerfile'
       - '.github/workflows/package-qed-roots.yml'
+      - '.github/workflows/package-matrix.yml'
+      - 'scripts/ci_package_check.sh'
+      - 'scripts/check_rocqchk_log.py'
   workflow_dispatch:
   release:
     types: [published]
@@ -143,10 +161,20 @@ jobs:
             '
           sudo chown -R "$(id -u):$(id -g)" .
 
+  versions:
+    name: Versions
+    # On a release, only for this package's own tags (same test as `publish`).
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'rocq-qed-roots-v')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/package-matrix.yml
+    with:
+      package: rocq-qed-roots
+
   publish:
     name: Build tarball and publish on release
     if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'rocq-qed-roots-v')
-    needs: validate
+    needs: [validate, versions]
     runs-on: ubuntu-latest
     permissions:
       contents: write

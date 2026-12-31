@@ -46,6 +46,16 @@ From NTS.Proofs.Flocq  Require Import B64_lib.
 
 Local Open Scope R_scope.
 
+(* Stdlib's Rabs_inv, minus the r = 0 case, for Coq 8.15 which lacks it.      *)
+Lemma Rabs_inv_of_neq : forall r, r <> 0 -> Rabs (/ r) = / Rabs r.
+Proof.
+  intros r Hr.
+  assert (Ha : Rabs r <> 0) by (apply Rabs_no_R0; exact Hr).
+  apply (Rmult_eq_reg_l (Rabs r)); [|exact Ha].
+  rewrite <- Rabs_mult, (Rinv_r r Hr), (Rinv_r _ Ha).
+  apply Rabs_R1.
+Qed.
+
 (* -------------------------------------------------------------------------- *)
 (* BPoint -> R-side Point bridge.  Duplicated from Intersect_b64.v one-liner *)
 (* so the layer stays independent.                                          *)

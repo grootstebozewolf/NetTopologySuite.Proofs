@@ -20,7 +20,6 @@
      Assisted-by: Claude / Grok
    ========================================================================== *)
 From Stdlib Require Import Reals Lra List Lia.
-From Stdlib Require Import Program.Equality.
 From NTS.Proofs Require Import Distance Overlay OverlayGraph Vec Azimuth
                                Dart DartNextSpec DartAngularOrder OrbitCycle
                                DartFace FaceChain RingSimple FaceRingSimple

@@ -48,6 +48,13 @@ Local Open Scope R_scope.
 (* Predicates.                                                         *)
 (* ------------------------------------------------------------------ *)
 
+(* Stdlib renamed map_length / app_length in 8.20; these work on every version. *)
+Local Lemma len_map {A B} (f : A -> B) l : length (map f l) = length l.
+Proof. induction l; simpl; congruence. Qed.
+
+Local Lemma len_app {A} (l l' : list A) : length (l ++ l') = (length l + length l')%nat.
+Proof. induction l; simpl; congruence. Qed.
+
 Definition hyperbolic (p : list R) : Prop :=
   exists c rs, c <> 0 /\ S (length rs) = length p /\
                forall x, peval p x = c * prodlin rs x.
@@ -203,7 +210,7 @@ Proof.
   apply andb_prop in H as [_ H1].
   apply Nat.eqb_eq in H1.
   apply (alternating_simple_real_rooted p (map Q2R xs)).
-  - rewrite length_map, H1. symmetry. now apply in_box_length.
+  - rewrite len_map, H1. symmetry. now apply in_box_length.
   - now apply (in_box_lead p b).
   - now apply (alt_check_sound p b).
 Qed.
@@ -245,7 +252,7 @@ Proof.
   destruct (alternating_roots_in_gaps p (map Q2R xs) HaltR)
     as (rs & Hl & Hnd & Hgap & Hz).
   assert (Hlenp : S (length rs) = length p).
-  { rewrite Hl, length_map.
+  { rewrite Hl, len_map.
     rewrite (in_box_length p b Hb), <- Hlen.
     destruct xs as [|x xs']; [simpl in HaltR; contradiction|].
     simpl. lia. }
@@ -296,7 +303,7 @@ Proof.
     destruct (point_cert_sound f xs Hf) as (rf & Hlf & Hlenf & _ & _ & Hef).
     exists (lead (pQ2R f) * c'), (rf ++ rs). split; [|split].
     + now apply Rmult_integral_contrapositive.
-    + rewrite length_app, Hl. unfold pQ2R in Hlenf. rewrite length_map in Hlenf.
+    + rewrite len_app, Hl. unfold pQ2R in Hlenf. rewrite len_map in Hlenf.
       simpl. lia.
     + intros x. rewrite peval_Q2R_pmulQ, Hef, He, prodlin_app. ring.
 Qed.
@@ -312,7 +319,7 @@ Proof.
     apply Qeq_bool_iff in E. rewrite E in H1. discriminate. }
   destruct (pmul_all_factor c fs Hc H2) as (c' & rs & Hc' & Hl & He).
   exists c', rs. split; [exact Hc'|]. split.
-  - apply Nat.eqb_eq in H3. unfold pQ2R. rewrite length_map, H3, Hl. reflexivity.
+  - apply Nat.eqb_eq in H3. unfold pQ2R. rewrite len_map, H3, Hl. reflexivity.
   - intros x. rewrite (peqQ_sound _ _ H4). apply He.
 Qed.
 
