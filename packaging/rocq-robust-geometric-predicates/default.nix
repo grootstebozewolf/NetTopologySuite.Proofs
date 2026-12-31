@@ -10,7 +10,7 @@
 coqPackages.mkCoqDerivation {
   pname = "rocq-robust-geometric-predicates";
   owner = "MerkatorBV";
-  version = "0.1.0";
+  version = "0.2.0";
   src = ./.;
   propagatedBuildInputs = [ coqPackages.flocq ];
   meta = {

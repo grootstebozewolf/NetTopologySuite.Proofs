@@ -7,28 +7,28 @@ NetTopologySuite.Proofs corpus.
 
 It provides, with `Qed`-closed soundness proofs against exact arithmetic:
 
-  - exact sign of the 2D orientation determinant (orient2d) via an
-    error-free expansion (TwoSum / Dekker / fast-expansion-sum), proven to
-    match the sign of the real determinant `cross_R_BP`;
-  - a Stage-D adaptive decoder (fast floating-point filter with an exact
-    expansion fallback) and its soundness theorem;
-  - robust segment-intersection predicates;
+  - exact sign of the 2D orientation determinant (orient2d) for all finite
+    inputs, computed as an integer determinant after scaling, proven to match
+    the sign of the real determinant `cross_R_BP`;
+  - a fast floating-point orientation filter, which may answer "uncertain",
+    sound in the integer-safe regime;
+  - sign of a strictly nonoverlapping floating-point expansion, proven equal to
+    the sign of its real value;
+  - segment-intersection predicates and forward-error bounds for the
+    intersection point, in the integer-safe regime;
   - integer-coordinate determinant overflow bounds (0 axioms) for the
     int-safe regime.
 
 The library sits on top of Flocq (the IEEE-754 substrate) and complements,
 rather than competes with, the geometry libraries in the ecosystem: GeoCoq is
 synthetic/axiomatic (no coordinates or floats), while this package is the
-analytic + floating-point-robustness layer. It also ships machine-checked
-counterexamples showing where the textbook strong-nonoverlap postcondition of
-Shewchuk's Theorem 13 is FALSE as stated under a half-ulp predicate, so the
-top-level orientation soundness is stated honestly (the strong-nonoverlap
-headline appears as an explicit, type-visible hypothesis where it is needed).
+analytic + floating-point-robustness layer. Shewchuk's adaptive Stage-D
+decoder is not included; it lives in the parent corpus.
 
 Provenance: github.com/MerkatorBV/NetTopologySuite.Proofs (assembled via
 the package MANIFEST). Every theorem ends in `Qed`; the only axioms are the
-standard classical-reals + functional-extensionality used throughout the
-corpus (see `make`'s `Print Assumptions` output).
+standard classical-reals axioms, functional extensionality and, through Flocq,
+`Classical_Prop.classic` (see `make`'s `Print Assumptions` output).
 """
 maintainer: "Jeroen Bloemscheer <jeroen.bloemscheer@merkator.com>"
 authors: ["NetTopologySuite.Proofs contributors"]
@@ -65,5 +65,5 @@ tags: [
   "keyword:floating point"
   "keyword:Flocq"
   "logpath:NTS.Proofs"
-  "date:2026-08-24"
+  "date:2026-12-31"
 ]
