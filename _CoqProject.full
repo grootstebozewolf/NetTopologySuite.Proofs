@@ -4684,3 +4684,6 @@ theories/LogRpowClean.v
 theories/TaggedIntegral.v
 theories/TaggedIntegralApps.v
 theories/TaggedIntegralChange.v
+
+# ERA issue #48 planar CIRCULARSTRING fidelity proofs (3-axiom, no Admitted)
+theories/CircularStringFidelity.v
