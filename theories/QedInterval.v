@@ -123,9 +123,9 @@ Proof.
   destruct (isign_cases (ieval b y)) as [Ey|[Ey|Ey]];
   rewrite Ex, Ey in Hs; try discriminate.
   - apply isign_pos in Ex. apply isign_neg in Ey.
-    apply Rmult_pos_neg; lra.
+    nra.
   - apply isign_neg in Ex. apply isign_pos in Ey.
-    rewrite Rmult_comm. apply Rmult_pos_neg; lra.
+    nra.
 Qed.
 
 Lemma in_box_length p b : in_box p b -> length p = length b.

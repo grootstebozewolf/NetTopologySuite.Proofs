@@ -155,7 +155,7 @@ Proof.
     Rabs (b64_round (Binary.B2R prec emax qp0 / Binary.B2R prec emax den))
       <= bpow radix2 53).
   { apply b64_round_abs_le_bpow; [unfold emax; lia |].
-    unfold Rdiv. rewrite Rabs_mult, Rabs_inv.
+    unfold Rdiv. rewrite Rabs_mult, Rabs_inv_of_neq by exact Hden_ne.
     apply Rle_trans with (bpow radix2 53 * 1).
     - apply Rmult_le_compat;
         [apply Rabs_pos
@@ -196,7 +196,7 @@ Proof.
                 (intersect_inputs_int_safe_Q0Q1P0 _ _ _ _ Hint)) as Bqp0.
   rewrite <- Hqp0R in Bqp0.
   apply b64_round_abs_le_bpow; [unfold emax; lia |].
-  unfold Rdiv. rewrite Rabs_mult, Rabs_inv.
+  unfold Rdiv. rewrite Rabs_mult, Rabs_inv_of_neq by exact Hden_ne.
   apply Rle_trans with (bpow radix2 53 * 1); [|rewrite Rmult_1_r; apply Rle_refl].
   apply Rmult_le_compat;
     [apply Rabs_pos

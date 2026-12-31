@@ -157,3 +157,5 @@ for a published claim and it tests only the pinned 9.2.0. If 9.1 reach is
 wanted, it is earned the same way as 9.3: a CI job plus a published
 `+rocq9.1` version. Recording it here so nobody later reads `>= 9.2` as
 evidence that 9.1 fails.
+
+> Superseded-by: docs/scout/tickets-opam-mmf/closed/09-version-matrix.md

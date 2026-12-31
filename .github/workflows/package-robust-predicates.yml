@@ -26,14 +26,64 @@ on:
     branches: [main]
     paths:
       - 'packaging/rocq-robust-geometric-predicates/**'
+      # the vendored sources, as in MANIFEST (scripts/check_package_matrix.py)
+      - 'theories/Orientation.v'
+      - 'theories/Segment.v'
+      - 'theories/Distance.v'
+      - 'theories/Intersect.v'
+      - 'theories-flocq/Validate_binary64.v'
+      - 'theories-flocq/Orientation_b64.v'
+      - 'theories-flocq/B64_bridge.v'
+      - 'theories-flocq/B64_lib.v'
+      - 'theories-flocq/Orient_b64_R.v'
+      - 'theories-flocq/Orient_b64_sound.v'
+      - 'theories-flocq/Orient_b64_exact.v'
+      - 'theories-flocq/Orient_b64_exact_full.v'
+      - 'theories-flocq/B64_Expansion.v'
+      - 'theories-flocq/Intersect_b64.v'
+      - 'theories-flocq/Intersect_b64_exact_refs.v'
+      - 'theories-flocq/Intersect_b64_exact_core.v'
+      - 'theories-flocq/Intersect_b64_exact_round_chain.v'
+      - 'theories-flocq/Intersect_b64_exact_forward_error.v'
+      - 'theories-flocq/Intersect_b64_exact_bridge.v'
+      - 'theories-flocq/Intersect_b64_exact_tight.v'
+      - 'theories-flocq/Intersect_b64_exact.v'
       - 'Dockerfile'
       - '.github/workflows/package-robust-predicates.yml'
+      - '.github/workflows/package-matrix.yml'
+      - 'scripts/ci_package_check.sh'
+      - 'scripts/check_rocqchk_log.py'
   push:
     branches: [main]
     paths:
       - 'packaging/rocq-robust-geometric-predicates/**'
+      # the vendored sources, as in MANIFEST (scripts/check_package_matrix.py)
+      - 'theories/Orientation.v'
+      - 'theories/Segment.v'
+      - 'theories/Distance.v'
+      - 'theories/Intersect.v'
+      - 'theories-flocq/Validate_binary64.v'
+      - 'theories-flocq/Orientation_b64.v'
+      - 'theories-flocq/B64_bridge.v'
+      - 'theories-flocq/B64_lib.v'
+      - 'theories-flocq/Orient_b64_R.v'
+      - 'theories-flocq/Orient_b64_sound.v'
+      - 'theories-flocq/Orient_b64_exact.v'
+      - 'theories-flocq/Orient_b64_exact_full.v'
+      - 'theories-flocq/B64_Expansion.v'
+      - 'theories-flocq/Intersect_b64.v'
+      - 'theories-flocq/Intersect_b64_exact_refs.v'
+      - 'theories-flocq/Intersect_b64_exact_core.v'
+      - 'theories-flocq/Intersect_b64_exact_round_chain.v'
+      - 'theories-flocq/Intersect_b64_exact_forward_error.v'
+      - 'theories-flocq/Intersect_b64_exact_bridge.v'
+      - 'theories-flocq/Intersect_b64_exact_tight.v'
+      - 'theories-flocq/Intersect_b64_exact.v'
       - 'Dockerfile'
       - '.github/workflows/package-robust-predicates.yml'
+      - '.github/workflows/package-matrix.yml'
+      - 'scripts/ci_package_check.sh'
+      - 'scripts/check_rocqchk_log.py'
   workflow_dispatch:
   release:
     types: [published]
@@ -123,11 +173,21 @@ jobs:
             '
           sudo chown -R "$(id -u):$(id -g)" .
 
+  versions:
+    name: Versions
+    # On a release, only for this package's own tags (same test as `publish`).
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'rocq-robust-geometric-predicates-v')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/package-matrix.yml
+    with:
+      package: rocq-robust-geometric-predicates
+
   publish:
     name: Build tarball and publish on release
     # Only the package's own release tags; ignores corpus/oracle releases.
     if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'rocq-robust-geometric-predicates-v')
-    needs: validate
+    needs: [validate, versions]
     runs-on: ubuntu-latest
     permissions:
       contents: write   # attach the tarball to the release

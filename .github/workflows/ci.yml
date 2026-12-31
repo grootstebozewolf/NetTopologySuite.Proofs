@@ -592,3 +592,85 @@ jobs:
             .palog
             .vo-manifest
           key: vo-cache-${{ hashFiles('Dockerfile') }}-${{ github.run_id }}
+
+  rocqchk:
+    # Re-check the whole compiled corpus with rocqchk, the standalone kernel
+    # checker: it reads the .vo files and re-types every constant, so a tactic,
+    # plugin or elaboration bug that let a bad proof through fails here.  Then
+    # scripts/check_rocqchk_log.py fails on any axiom or unsafe flag in the
+    # loaded context that is not on its list.
+    #
+    # One single-threaded process over every module plus Stdlib and Flocq, about
+    # 11 minutes.  On a PR some .vo files come from an older run's cache; all of
+    # them are re-checked here.  The opam packages have their own rocqchk
+    # (package-matrix.yml).
+    name: rocqchk (whole corpus)
+    needs: rocq-flocq
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Restore the .vo files this run just built
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            theories/*.vo*
+            theories/*.glob
+            theories/.*.aux
+            theories-flocq/*.vo*
+            theories-flocq/*.glob
+            theories-flocq/.*.aux
+            .palog
+            .vo-manifest
+          key: vo-cache-${{ hashFiles('Dockerfile') }}-${{ github.run_id }}
+          fail-on-cache-miss: true
+
+      - name: Compute toolchain tag (content-addressed by Dockerfile)
+        id: toolchain
+        run: |
+          echo "tag=df-$(sha256sum Dockerfile | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "TOOLCHAIN_IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nts-proofs-toolchain" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        continue-on-error: true
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull toolchain image from GHCR
+        id: pull
+        run: |
+          if docker pull "$TOOLCHAIN_IMAGE:${{ steps.toolchain.outputs.tag }}"; then
+            docker tag "$TOOLCHAIN_IMAGE:${{ steps.toolchain.outputs.tag }}" nts-proofs-flocq:ci
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.pull.outputs.hit != 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build toolchain image (GHCR miss)
+        if: steps.pull.outputs.hit != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: toolchain
+          load: true
+          tags: nts-proofs-flocq:ci
+          cache-from: type=gha
+
+      - name: rocqchk
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/workspace:ro" -w /workspace \
+            nts-proofs-flocq:ci bash -lc 'bash scripts/rocqchk_corpus.sh' 2>&1 \
+            | tee /tmp/rocqchk.log
+          python3 scripts/check_rocqchk_log.py /tmp/rocqchk.log corpus

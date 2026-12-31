@@ -240,7 +240,7 @@ Class HasIntersect (T : Type) : Type := {
   intersect_inputs_safe : T -> T -> T -> T -> Prop;
 }.
 
-Instance HasIntersect_BPoint : HasIntersect BPoint := {
+#[export] Instance HasIntersect_BPoint : HasIntersect BPoint := {
   intersect_x          := b64_intersect_point_x;
   intersect_y          := b64_intersect_point_y;
   intersect_inputs_safe := intersect_point_inputs_int_safe;
@@ -269,7 +269,7 @@ Class HasIntersect_sound (T : Type) `{HasIntersect T} : Type := {
       <= intersect_error_bound a b c d;
 }.
 
-Instance HasIntersect_sound_BPoint : HasIntersect_sound BPoint := {
+#[export] Instance HasIntersect_sound_BPoint : HasIntersect_sound BPoint := {
   intersect_ref_x       := fun A B C D =>
                              intersect_x_R (BP2P A) (BP2P B) (BP2P C) (BP2P D);
   intersect_ref_y       := fun A B C D =>

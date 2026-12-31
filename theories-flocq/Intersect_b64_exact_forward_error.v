@@ -258,7 +258,7 @@ Proof.
   (* Step 3: factor Rabs through the division and bound. *)
   unfold Rdiv at 1.
   rewrite Rabs_mult.
-  rewrite Rabs_inv.
+  rewrite Rabs_inv_of_neq by (apply Rmult_integral_contrapositive_currified; assumption).
   rewrite (Rabs_mult qp0_R (den_exact - den_R)).
   rewrite (Rabs_mult den_R den_exact).
   (* Now: |qp0_R| * |den_exact - den_R| / (|den_R| * |den_exact|)               *)
