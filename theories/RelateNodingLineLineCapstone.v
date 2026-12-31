@@ -151,6 +151,27 @@ Proof.
     exact Hregime.
 Qed.
 
+(* Vacuity audit (#1081): `LPR_Disjoint` is `segments_rejected`, which
+   excludes every shared point (`rejection_not_share`).  A bnd×int contact
+   is itself a shared point (`bnd_int_contact_implies_segments_share`).
+   The two never hold together on one pair, so
+   `classify_disjoint_pair_de9im_pointset_test10` is vacuous.  The
+   collection capstones that assume both `line_collection_bnd_int_contact`
+   and `line_collection_all_no_share` are likewise vacuous
+   (`line_collection_bnd_int_contact_not_all_no_share`, #1076).  The
+   satisfiable form assumes no-share for the nominated pair only:
+   `line_collection_relate_matrix_test10_nominated`, inhabited by
+   `line_collection_relate_matrix_test10_nominated_witness`. *)
+Lemma classify_disjoint_not_bnd_int_contact :
+  forall A B C D,
+    classify_line_pair A B C D LPR_Disjoint ->
+    ~ segments_bnd_int_contact A B C D.
+Proof.
+  intros A B C D Hdisj Hcontact.
+  apply (rejection_not_share A B C D Hdisj).
+  apply bnd_int_contact_implies_segments_share. exact Hcontact.
+Qed.
+
 Theorem classify_disjoint_pair_de9im_pointset_test10 :
   forall A B C D,
     classify_line_pair A B C D LPR_Disjoint ->
@@ -175,6 +196,90 @@ Proof.
     [ exact Hei | split; [ exact Heb | exact Hee ] ] ] ] ] ] ] ].
 Qed.
 
+Theorem line_collection_relate_matrix_test10_nominated :
+  forall segsA segsB A B C D,
+    In (A, B) segsA ->
+    In (C, D) segsB ->
+    A <> B ->
+    C <> D ->
+    line_collection_bnd_int_contact segsA segsB ->
+    ~ segments_share A B C D ->
+    line_collection_de9im_pointset segsA segsB ll_matrix_paper_test10 /\
+    line_collection_matrix_fold_assign
+      (fun _ _ _ _ => ll_matrix_paper_test10) segsA segsB =
+      ll_matrix_paper_test10.
+Proof.
+  intros segsA segsB A B C D HinA HinB HneAB HneCD Hbndint Hns.
+  split.
+  - apply (line_collection_test10_de9im_pointset_nominated
+      segsA segsB A B C D); assumption.
+  - apply line_collection_matrix_fold_const.
+    + intros. reflexivity.
+    + exists A. exists B. exact HinA.
+    + exists C. exists D. exact HinB.
+Qed.
+
+Theorem line_collection_relate_matrix_test10_intersects_nominated :
+  forall segsA segsB A B C D,
+    In (A, B) segsA ->
+    In (C, D) segsB ->
+    A <> B ->
+    C <> D ->
+    line_collection_bnd_int_contact segsA segsB ->
+    ~ segments_share A B C D ->
+    im_intersects (line_collection_matrix_fold_assign
+      (fun _ _ _ _ => ll_matrix_paper_test10) segsA segsB).
+Proof.
+  intros segsA segsB A B C D HinA HinB HneAB HneCD Hbndint Hns.
+  destruct (line_collection_relate_matrix_test10_nominated
+      segsA segsB A B C D HinA HinB HneAB HneCD Hbndint Hns) as [_ Hfold].
+  rewrite Hfold.
+  unfold im_intersects. right; right; left.
+  apply intersects3_matches_some_ie with (n := 1%nat).
+  unfold ll_matrix_paper_test10. simpl. reflexivity.
+Qed.
+
+(* Non-vacuity witness for the nominated Capstone form: the same lists as
+   `line_collection_test10_nominated_witness`.  B is the x-axis segment
+   (0,0)-(2,0); A carries a far nominated segment (5,5)-(6,5) (no shared
+   point with B) and a spur (1,0)-(1,1) whose endpoint (1,0) is interior to
+   B (the bnd×int contact).  The same lists refute
+   `line_collection_all_no_share`. *)
+Lemma line_collection_relate_matrix_test10_nominated_witness :
+  exists (segsA segsB : list Segment2) (A B C D : Point),
+    In (A, B) segsA /\
+    In (C, D) segsB /\
+    A <> B /\
+    C <> D /\
+    line_collection_bnd_int_contact segsA segsB /\
+    ~ segments_share A B C D /\
+    line_collection_de9im_pointset segsA segsB ll_matrix_paper_test10 /\
+    line_collection_matrix_fold_assign
+      (fun _ _ _ _ => ll_matrix_paper_test10) segsA segsB =
+      ll_matrix_paper_test10 /\
+    im_intersects (line_collection_matrix_fold_assign
+      (fun _ _ _ _ => ll_matrix_paper_test10) segsA segsB).
+Proof.
+  destruct line_collection_test10_nominated_witness
+    as [segsA [segsB [A [B [C [D [HinA [HinB [HneAB [HneCD [Hbnd Hns]]]]]]]]]]].
+  exists segsA, segsB, A, B, C, D.
+  split; [exact HinA |].
+  split; [exact HinB |].
+  split; [exact HneAB |].
+  split; [exact HneCD |].
+  split; [exact Hbnd |].
+  split; [exact Hns |].
+  destruct (line_collection_relate_matrix_test10_nominated
+    segsA segsB A B C D HinA HinB HneAB HneCD Hbnd Hns) as [Hps Hfold].
+  split; [exact Hps |].
+  split; [exact Hfold |].
+  apply (line_collection_relate_matrix_test10_intersects_nominated
+    segsA segsB A B C D HinA HinB HneAB HneCD Hbnd Hns).
+Qed.
+
+(* Vacuous as stated: `Hbndint` and `Hnoshare` contradict
+   (`line_collection_bnd_int_contact_not_all_no_share`).  Kept for its
+   callers; it is the nominated form specialised to the global hypothesis. *)
 Theorem line_collection_relate_matrix_test10 :
   forall segsA segsB A B C D,
     In (A, B) segsA ->
@@ -189,14 +294,14 @@ Theorem line_collection_relate_matrix_test10 :
       ll_matrix_paper_test10.
 Proof.
   intros segsA segsB A B C D HinA HinB HneAB HneCD Hbndint Hnoshare.
-  split.
-  - apply (line_collection_test10_de9im_pointset segsA segsB A B C D); assumption.
-  - apply line_collection_matrix_fold_const.
-    + intros. reflexivity.
-    + exists A. exists B. exact HinA.
-    + exists C. exists D. exact HinB.
+  apply (line_collection_relate_matrix_test10_nominated
+    segsA segsB A B C D); try assumption.
+  exact (Hnoshare A B C D HinA HinB).
 Qed.
 
+(* Vacuous as stated: same clash as `line_collection_relate_matrix_test10`.
+   Kept for its callers; it is the nominated intersects form specialised
+   to the global hypothesis. *)
 Theorem line_collection_relate_matrix_test10_intersects :
   forall segsA segsB A B C D,
     In (A, B) segsA ->
@@ -209,10 +314,9 @@ Theorem line_collection_relate_matrix_test10_intersects :
       (fun _ _ _ _ => ll_matrix_paper_test10) segsA segsB).
 Proof.
   intros segsA segsB A B C D HinA HinB HneAB HneCD Hnoshare Hbndint.
-  destruct (line_collection_relate_matrix_test10 segsA segsB A B C D HinA HinB
-      HneAB HneCD Hbndint Hnoshare) as [_ Hfold].
-  rewrite Hfold.
-  apply (line_collection_test10_intersects segsA segsB A B C D); assumption.
+  apply (line_collection_relate_matrix_test10_intersects_nominated
+    segsA segsB A B C D); try assumption.
+  exact (Hnoshare A B C D HinA HinB).
 Qed.
 
 Theorem line_collection_relate_matrix_test10_meet_pinned :
@@ -242,3 +346,7 @@ Print Assumptions line_collection_relate_matrix_fold_sound.
 Print Assumptions line_collection_relate_matrix_test10.
 Print Assumptions line_collection_relate_matrix_test10_intersects.
 Print Assumptions line_collection_relate_matrix_regime_fold_sound.
+Print Assumptions classify_disjoint_not_bnd_int_contact.
+Print Assumptions line_collection_relate_matrix_test10_nominated.
+Print Assumptions line_collection_relate_matrix_test10_intersects_nominated.
+Print Assumptions line_collection_relate_matrix_test10_nominated_witness.
