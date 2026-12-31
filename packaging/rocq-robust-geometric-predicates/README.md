@@ -7,14 +7,14 @@ as a small, self-contained Rocq library from
 [NetTopologySuite.Proofs](https://github.com/MerkatorBV/NetTopologySuite.Proofs).
 
 Every theorem ends in `Qed`. The only axioms are the standard classical-reals
-decidability and functional extensionality used throughout the parent corpus
+decidability, functional extensionality and, through Flocq, `Classical_Prop.classic`
 (visible in the `Print Assumptions` lines printed at build time).
 
 ## What it provides
 
 | Area | Headline result | File |
 |---|---|---|
-| **2D orientation, exact sign** | `b64_orient2d_exact_sound` — the expansion-based orient2d sign matches the sign of the real determinant `cross_R_BP` | `Orient_b64_exact_full.v` |
+| **2D orientation, exact sign** | `b64_orient2d_exact_sound` — for all finite inputs, the sign of the scaled integer determinant matches the sign of the real determinant `cross_R_BP` | `Orient_b64_exact_full.v` |
 | **Adaptive float filter** | `b64_orient_sign_filtered_sound_small_int` — fast floating-point filter is sound vs. `cross_R_BP` in the integer-safe regime | `Orient_b64_exact.v` |
 | **Error-free transforms** | `sign_of_expansion_correct` — sign of a nonoverlapping expansion (built from TwoSum / Dekker / fast-expansion-sum) equals the sign of its real value | `B64_Expansion.v` |
 | **Segment intersection** | `intersect_*_R_eq_strict_point`, denominator-safety + finiteness lemmas for the binary64 intersection point vs. its real value | `Intersect_b64_exact.v` |
@@ -33,7 +33,7 @@ The textbook *strong*-nonoverlap postcondition of Shewchuk's Theorem 13 is
 **false as stated** under this corpus's half-ulp `nonoverlap_strict` predicate
 (machine-checked counterexample in the parent corpus). Consequently the
 unconditional results shipped here are the ones that do **not** depend on it
-(exact orientation in the int-safe / small-int regime). The *adaptive Stage-D
+(such as exact orientation for all finite inputs). The *adaptive Stage-D
 decoder* and its soundness theorem — which do require the general headline —
 live in the parent corpus, where that headline is carried as an **explicit,
 type-visible hypothesis** rather than a hidden `Admitted`. This package

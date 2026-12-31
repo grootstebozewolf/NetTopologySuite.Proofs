@@ -11,7 +11,7 @@
 coqPackages.mkCoqDerivation {
   pname = "rocq-spatial-algebra";
   owner = "MerkatorBV";
-  version = "0.1.0";
+  version = "0.1.1";
   src = ./.;
   # Pure Stdlib; zero external Coq dependencies, zero axioms.
   propagatedBuildInputs = [ ];
