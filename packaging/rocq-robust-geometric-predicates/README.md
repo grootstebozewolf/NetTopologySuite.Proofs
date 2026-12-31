@@ -55,7 +55,7 @@ Then build with **any** of the three supported toolchains (inspired by the
 [rocq-community/templates](https://github.com/coq-community/templates) layout):
 
 ```sh
-# opam / coq_makefile (`make check` reruns the proofs through rocqchk)
+# opam / coq_makefile (`make check` rechecks the proofs with rocqchk)
 make && make install
 
 # dune

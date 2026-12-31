@@ -19,10 +19,10 @@ protecting still holds: a bound is declared only when CI builds it.
   an opam bound and the matrix differ.
 - **Coq 8.x:** the `Stdlib` path does not exist there, so the package Makefile
   rewrites `From Stdlib` to `From Coq` in the vendored copies.
-- **Proofs:** the three theorems above used `Rminus_diag` or `Rmult_pos_neg`,
-  which Coq 8.15 lacks. Only their proofs changed.
+- **Proofs:** some, like the three above, used lemmas that older versions lack
+  (`Rminus_diag`, `Rmult_pos_neg`). No existing statement changed.
 
 A new Rocq minor version means a new matrix line and a wider bound in one PR.
 
-OUTCOME: policy and gate in place; the matrix run on the PR decides whether the
-range stands or is narrowed.
+OUTCOME: the range stands. All 30 matrix jobs (3 packages, 10 versions) pass at
+39e4a605.

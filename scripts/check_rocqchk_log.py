@@ -14,6 +14,8 @@ the list is wider than what the theorems use.  Per-theorem footprints are
 
 Usage: check_rocqchk_log.py <log> <profile>     exit 0 ok, 1 violation
 """
+# License: BSD-3-Clause (see LICENSE)
+# AI assistance disclosure: AI-drafted; human review pending.
 import re
 import sys
 
@@ -76,8 +78,10 @@ def main():
             bad = [a for a in entries if short(a) not in ALLOWED[profile]]
         elif heading == "Theory":
             bad = [t for t in entries if t not in THEORY_OK]
+        elif any(word in heading for word in UNSAFE):
+            bad = entries
         else:
-            bad = entries  # an unsafe flag, or a section of a newer checker
+            bad = ["unknown section, even if it lists <none>"]
         errors += [f"{heading}: {b}" for b in bad]
     for e in errors:
         print(f"::error::[rocqchk] {profile}: {e}")

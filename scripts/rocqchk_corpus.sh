@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Run rocqchk over every compiled module of a project file (after `make full`).
 # Usage: scripts/rocqchk_corpus.sh [project-file]
+# License: BSD-3-Clause (see LICENSE)
+# AI assistance disclosure: AI-drafted; human review pending.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 sed -n 's/^\(theories.*\)\.v[[:space:]]*$/\1.vo/p' "${1:-_CoqProject.full}" |

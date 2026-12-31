@@ -23,7 +23,7 @@ moving the file to `closed/`, and adding a one-line pointer to the map's
 ```
 01 ══╗  closed 2026-08-24 — both rocq-*, versions restart at 0.1.0
 02 ──┤  closure gate
-03 ══┼══ closed 2026-08-24 — rocq-core {>= "9.2" & < "9.3~"}  (9.3 unreleased)
+03 ══┼══ superseded 2026-12-30 by 09 — Coq 8.15 to 8.20, Rocq 9.0 to 9.3
 04 ──┼── 06  write the bar
 05 ──┤  axiom line, per package
 07 ──┤  description accuracy

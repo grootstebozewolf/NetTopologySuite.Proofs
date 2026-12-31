@@ -6,6 +6,8 @@
 # Usage: scripts/ci_package_check.sh <package-name> [corpus-root]
 #
 # Works on a private copy, so the mounted checkout is never written to.
+# License: BSD-3-Clause (see LICENSE)
+# AI assistance disclosure: AI-drafted; human review pending.
 set -euo pipefail
 
 PKG="${1:?usage: $0 <package-name> [corpus-root]}"

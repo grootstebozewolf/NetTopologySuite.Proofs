@@ -7,6 +7,8 @@ each package.  Pure text; no Rocq needed.
 
 Exit: 0 consistent, 1 mismatch.
 """
+# License: BSD-3-Clause (see LICENSE)
+# AI assistance disclosure: AI-drafted; human review pending.
 import re
 import sys
 from pathlib import Path
