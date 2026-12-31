@@ -3,7 +3,8 @@
 
 Compares the image list in .github/workflows/package-matrix.yml with the
 bounds in each opam file, and requires a workflow that calls the matrix for
-each package.  Pure text; no Rocq needed.
+each package and runs on PRs and pushes that touch a source in its MANIFEST.
+Pure text; no Rocq needed.
 
 Exit: 0 consistent, 1 mismatch.
 """
@@ -30,11 +31,17 @@ def accepted(opam, dep):
     return {(major, minor) for minor in range(low, end)}
 
 
+def triggers(workflow, event):
+    """The corpus sources in the `paths:` filter of one event."""
+    block = re.search(r"(?m)^  %s:\n((?:    .*\n)+)" % event, workflow)
+    return set(re.findall(r"(?m)^\s*- '(theories[^']*)'$", block.group(1))) if block else set()
+
+
 def main():
     errors = []
     images = IMAGE.findall((WORKFLOWS / "package-matrix.yml").read_text(encoding="utf-8"))
     tested = {(int(a), int(b)) for a, b in images}
-    callers = "\n".join(p.read_text(encoding="utf-8") for p in WORKFLOWS.glob("package-*.yml"))
+    callers = [p.read_text(encoding="utf-8") for p in WORKFLOWS.glob("package-*.yml")]
     opams = sorted((ROOT / "packaging").glob("*/*.opam"))
     if not tested or not opams:
         errors.append("no matrix images or no opam files found")
@@ -47,8 +54,18 @@ def main():
             diff = sorted((coq | rocq) ^ tested)
             errors.append(f"{path.name}: accepted and tested versions differ on "
                           + ", ".join("%d.%d" % v for v in diff))
-        if not re.search(r"(?m)^\s*package: %s$" % re.escape(path.stem), callers):
+        call = re.compile(r"(?m)^\s*package: %s$" % re.escape(path.stem))
+        caller = next((c for c in callers if call.search(c)), None)
+        if caller is None:
             errors.append(f"{path.name}: no workflow calls package-matrix.yml for it")
+            continue
+        manifest = (path.parent / "MANIFEST").read_text(encoding="utf-8")
+        sources = set(re.findall(r"(?m)^theories\S*\.v$", manifest))
+        for event in ("pull_request", "push"):
+            diff = sources ^ triggers(caller, event)
+            if diff or not sources:
+                errors.append(f"{path.name}: MANIFEST and the `{event}` paths differ on "
+                              + (", ".join(sorted(diff)) or "nothing: MANIFEST lists no source"))
     for e in errors:
         print(f"[package-matrix] {e}", file=sys.stderr)
     if not errors:

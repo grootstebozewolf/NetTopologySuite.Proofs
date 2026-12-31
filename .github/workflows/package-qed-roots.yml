@@ -24,6 +24,12 @@ on:
     branches: [main]
     paths:
       - 'packaging/rocq-qed-roots/**'
+      # the vendored sources, as in MANIFEST (scripts/check_package_matrix.py)
+      - 'theories/QedPoly.v'
+      - 'theories/QedInterval.v'
+      - 'theories/QedRoots.v'
+      - 'theories/QedRootsRefute.v'
+      - 'theories/QedRootsExamples.v'
       - 'packaging/rocq-spatial-algebra/**'
       - 'Dockerfile'
       - '.github/workflows/package-qed-roots.yml'
@@ -34,6 +40,12 @@ on:
     branches: [main]
     paths:
       - 'packaging/rocq-qed-roots/**'
+      # the vendored sources, as in MANIFEST (scripts/check_package_matrix.py)
+      - 'theories/QedPoly.v'
+      - 'theories/QedInterval.v'
+      - 'theories/QedRoots.v'
+      - 'theories/QedRootsRefute.v'
+      - 'theories/QedRootsExamples.v'
       - 'packaging/rocq-spatial-algebra/**'
       - 'Dockerfile'
       - '.github/workflows/package-qed-roots.yml'

@@ -24,6 +24,9 @@ on:
     branches: [main]
     paths:
       - 'packaging/rocq-spatial-algebra/**'
+      # the vendored sources, as in MANIFEST (scripts/check_package_matrix.py)
+      - 'theories/DE9IM.v'
+      - 'theories/RelateIntDetBound.v'
       - 'Dockerfile'
       - '.github/workflows/package-spatial-algebra.yml'
       - '.github/workflows/package-matrix.yml'
@@ -33,6 +36,9 @@ on:
     branches: [main]
     paths:
       - 'packaging/rocq-spatial-algebra/**'
+      # the vendored sources, as in MANIFEST (scripts/check_package_matrix.py)
+      - 'theories/DE9IM.v'
+      - 'theories/RelateIntDetBound.v'
       - 'Dockerfile'
       - '.github/workflows/package-spatial-algebra.yml'
       - '.github/workflows/package-matrix.yml'

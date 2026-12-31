@@ -600,15 +600,14 @@ jobs:
     # scripts/check_rocqchk_log.py fails on any axiom or unsafe flag in the
     # loaded context that is not on its list.
     #
-    # Main pushes and manual runs only.  It is one single-threaded process over
-    # every module plus Stdlib and Flocq, and `rocq-flocq` rebuilds main from
-    # clean, so the .vo files checked here owe nothing to an older cache.  The
-    # opam packages are rocqchk'd on their own PRs (package-matrix.yml).
+    # One single-threaded process over every module plus Stdlib and Flocq, about
+    # 11 minutes.  On a PR some .vo files come from an older run's cache; all of
+    # them are re-checked here.  The opam packages have their own rocqchk
+    # (package-matrix.yml).
     name: rocqchk (whole corpus)
-    if: github.event_name != 'pull_request'
     needs: rocq-flocq
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: read
