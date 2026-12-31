@@ -10,6 +10,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Default for jobs that do not set their own.
+permissions:
+  contents: read
+
 # Opt into Node.js 24 for JavaScript actions (actions/checkout,
 # docker/* actions etc.).  GitHub Actions deprecated the Node.js 20
 # runtime on 2025-09-19 and forces Node.js 24 as the default on
