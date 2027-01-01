@@ -4688,3 +4688,5 @@ theories/TaggedIntegralChange.v
 theories/LiftIndex.v
 # Degeneration arithmetic: character-sum cancellation, odd torsion, theta split.  claimId: none.
 theories/DegenerationArith.v
+# Kernel refutation of the corpus's half-ulp expansion-sum headline (#1091). claimId: shewchuk-strong-nonoverlap-qex.
+theories-flocq/B64_Shewchuk_Thm13_refutation.v
