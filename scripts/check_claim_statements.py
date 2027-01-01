@@ -259,7 +259,7 @@ def run_probe(name, body):
 
 
 def mark(tag):
-    return 'Goal True. idtac "@@%s". Abort.\n' % tag
+    return 'Goal True. Proof. idtac "@@%s". Abort.\n' % tag
 
 
 def sections(out):
