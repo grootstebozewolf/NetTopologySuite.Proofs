@@ -33,6 +33,9 @@
        SEPARATE components (it never re-merges bit-disjoint parts), so its
        output compresses to `[256; 1]` — which fails `nonoverlap_shewchuk`.
 
+   Since #1091, B64_Shewchuk_Thm13_refutation.v proves the complete
+   counterexample, including the algorithm's output and input safety.
+
    This file machine-checks the load-bearing facts:
      - `nonoverlap_shewchuk_256_1_false`  : the output predicate fails on [256;1]
      - `e_nonoverlap`, `f_nonoverlap`      : the inputs are valid

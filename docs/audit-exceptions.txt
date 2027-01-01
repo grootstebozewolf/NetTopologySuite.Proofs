@@ -25,7 +25,7 @@
 #       debt            axiom avoidable; to be removed
 #       qex             axiom kept because the axiom-free claim is false
 #
-# LIVE: 133 files (125 theories-flocq/ + 2 theories/ + 6 hunt probes).
+# LIVE: 134 files (126 theories-flocq/ + 2 theories/ + 6 hunt probes).
 # Chip 2 peeled NurbsKnotSpans.v + ArcArcQuartic.v (atan/atan2 instances
 # moved into already-excepted siblings).  Remaining R-side files carry
 # classic via atan2/Ratan or RiemannInt.  Flocq C1 (`classic` via
@@ -106,6 +106,10 @@ theories-flocq/B64_Shewchuk_Thm13_counterexample.v
 # -- C1 cannot leave while Flocq's binary model is in use
 # (category-c-policy).  Keep listed while `fes_witness` computes in Flocq.
 theories-flocq/B64_Priest_FES_counterexample.v
+# Shewchuk half-ulp headline QEX.  The cascade computation and its safety
+# inherit Classical_Prop.classic via Flocq C1.  Plan: none while Flocq's
+# rounding model is in use (category-c-policy).
+theories-flocq/B64_Shewchuk_Thm13_refutation.v
 # carry_clean vs Compress.  Both algorithms are defined over b64_plus /
 # b64_mult / b64_Fast2Sum, so every result mentioning them (cost and
 # exactness included) inherits Classical_Prop.classic via Flocq C1; the
