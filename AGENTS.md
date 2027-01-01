@@ -1,5 +1,5 @@
 <!-- doc-kind: guide
-doc-kinds-sha256: b4a578f0beb80fd1a1ce4452722aebe6c696fc7409048444fd588d9bde0d53e8
+doc-kinds-sha256: de9035e4b0ab2c61b1068901d59ca7f613ed3e5a1d4c6a8d88f2611fd2f60ebf
 -->
 # Agent Instructions
 
@@ -43,7 +43,7 @@ Adapted from [NetTopologySuite#875](https://github.com/NetTopologySuite/NetTopol
 - ADR-0007 is Accepted. First cook scope is chord–chord and
   circular–circular (`MkCirc`). Do not expand it to other egg classes
   unless a letter explicitly does.
-- Doc kinds (`scripts/check_doc_kinds.py`, required workflow, `make doc-kinds`): each `.md` opens with `<!-- doc-kind:
+- Doc kinds (`scripts/check_doc_kinds.py`, required read-only workflow, `make doc-kinds`): each `.md` opens with `<!-- doc-kind:
   guide|ledger|finding -->`. Guides/ledgers: net ≤ 0 prose (exempt: header, `|` rows, ledger claim rows, thm13 `## Status
   (date):`); each theorem anchor / `.v` reference resolves or is listed in `docs/doc-anchor-baseline.txt` (`dead` only shrinks).
   Findings (scout, attacks, dated writeups): `date:`, `Provenance: <sha>`, `Theorems:`, SUMMARY/OUTCOME; immutable once
